@@ -1,169 +1,94 @@
-# goodluckOS
-An uncompromisingly fast, small, modern, and feature-rich custom firmware for A23/A33-based handheld consoles.
+# boasorteOS
+
+Um firmware customizado rápido, leve, moderno e otimizado em português para consoles portáteis baseados nos SoCs **Allwinner A23/A33** (família **GA36-MB**), fork aprimorado do [goodluckOS](https://github.com/CodeZombie/goodluckOS).
 
 > [!IMPORTANT]
-> **goodluckOS is BETA software. You will run into bugs!**
+> **O boasorteOS é um software experimental.**
 >
-> Please visit [The Firmware Builder](https://codezombie.github.io/goodluckOS/download.html). This will walk you through the steps of identifying if you have a compatible unit, and building a flashable goodluckOS image.
+> Use o [Adaptador de Imagem / Firmware Builder](docs/download.html) (100% local no navegador) para adaptar uma imagem `goodluckOS-*.img` existente (preservando sua partição `HOME` com ROMs e saves) ou construir uma imagem nova a partir do dump original do cartão SD.
 
-Latest release: **0.1.0** - Oct 10, 2026
+---
 
-# Features 
-| Feature | Stock Firmware | goodluckOS |
-| ------- | -------------- | ---------- |
-| Linux Version | Linux-Sunxi 3.4 | Mainline Linux 7.2 |
-| Optimized Firmware | No, janky EmuElec fork | Yes, built from scratch for maximum performance |
-| Optimized Binaries | No | Yes, everything compiled for armhf neon-vfpv4 |
-| Boot Time | 50 seconds | 10 seconds |
-| Game Launch Time | ~4 seconds | ~1 second |
-| Minimum microSD Size | 16gb | 512mb |
-| Maximum microSD Size | 64gb/128gb | No limit |
-| TF-2 Slot | No | Yes (on supported hardware) |
-| USB TTY | No | Yes |
-| USB MTP | No | Yes. Plug your console into your PC and copy games without unplugging the microSD card |
-| USB Networking | No | Yes. SSH into your console over the USB cable. See [USB Network](#usb-network) |
-| Zram | No | Yes, enabled by default |
-| Swap | Yes, which will kill your microSD card | No, Zram is used instead |
-| Accelerated Graphics | Yes, with old sunxi driver | Yes, with modern Lima driver |
-| Speaker Audio | Yes | Yes |
-| Headphone Audio | Yes | Yes |
-| FN Features | No, FN button does nothing | FN button is a swiss-army knife of functionality. Check the [Hotkeys](#hotkeys) section for details |
-| Blue LED | Always on, annoying | Only on when the screen is off |
-| Retroarch | Yes | Yes |
-| Libretro Cores | Older, unoptimized cores | Modern cores |
-| Launcher | EmulationStation (slow) | Puppy (fast) (Emulation Station as an optional package coming soon) |
-| Autostart Apps on Boot | No | Yes |
-| Ports | No | Yes, check out the [Ports/Software page](SOFTWARE.md) for the growing list of playable ports including GTA: San Andreas, Undertale, Half Life, Diablo and more! |
-| In-app Overlay | No | Coming soon |
-| Mountable SD Card | No, MBR is broken by default. | Yes, goodluckOS ships with a functioning MBR |
-| Built-in Games | Thousands of illegal roms, so sharing the firmware is technically illegal | Comes with Chocolate Doom + a shareware doom.wad. Completely legal to distribute |
-| GPL Compliant | No | Yes |
+## Melhorias deste Fork (`boasorteOS`)
 
-### Hotkeys
-Hotkeys are quick button-combos that you can press from anywhere to perform some action.
+Além de toda a base do **goodluckOS** (Mainline Linux 7.2.9, Lima GPU, ZRAM, Puppy, MTP/SSH via USB), este fork inclui:
 
-| Buttons | Action |
-| ------- | ------- |
-| FN + VOL UP/DOWN | Adjust screen brightness |
-| FN + DOWN | Toggle between speaker and headphone audio output |
-| FN + UP | View live CPU/FPS stats |
-| START + SELECT | Gracefully exit the current application | 
-| FN + START + SELECT | Kill (-9) the current application |
-| POWER (short press) | Turns off the screen |
+- **Launcher Puppy mais rápido ([puppy.cpp](rootfs/package/puppy/puppy.cpp))**:
+  - `TextCache` (cache LRU de texturas de texto) evitando re-renderização de fontes a cada quadro.
+  - Salto rápido de 5 em 5 itens com **L / R** (`LB`/`RB` ou `PageUp`/`PageDown`).
+  - Contador de posição no cabeçalho (`Categoria (atual/total)`) e indicador de bateria com estado de carregamento (`85% +`).
+  - Iteração segura de diretórios em `~/.local/share/applications`.
+- **Menor latência no Gamepad ([ga36mb-gamepad.c](kernel/drivers/ga36mb-gamepad.c))**:
+  - Intervalo de polling dos botões GPIO reduzido de `16 ms` (~62,5 Hz) para **`8 ms` (~125 Hz)**.
+- **System Settings completo ([system-settings.cpp](rootfs/package/system-settings/system-settings.cpp))**:
+  - Correção da leitura real de brilho (`/sys/class/backlight/backlight/brightness`).
+  - Alternância direta entre **Alto-falante (Speaker)** e **Fones (Headphones)** na interface.
+  - Seção **System Info** ao vivo (temperatura da CPU, uso de RAM e espaço livre em `HOME` e `TF-2`).
+  - Tema escuro unificado com destaque dourado.
+- **Correção no Resize Home ([resize-home.cpp](rootfs/package/resize-home/resize-home.cpp))**:
+  - Fechamento correto do descritor de arquivo (`close(fd)`) em `write_request_flag()`.
+- **Serial USB dinâmico ([S30usb-gadget](rootfs/board/my-device/rootfs-overlay/etc/init.d/S30usb-gadget))**:
+  - Número de série USB derivado do CID do cartão SD (`/sys/block/mmcblk0/device/cid`).
+- **Adaptador Web `goodluckOS` → `boasorteOS` ([docs/download.html](docs/download.html))**:
+  - Ferramenta 100% offline no navegador para migrar uma imagem `goodluckOS` existente para `boasorteOS`, com opção de preservar a partição `HOME` (jogos, capas e saves).
+- **Documentação Visual ([ARCHITECTURE.md](ARCHITECTURE.md))**:
+  - Diagramas Mermaid detalhando hardware, particionamento, supervisor `appctl` (cgroups v2) e modo sleep.
 
-### USB TTY
-goodluckOS gives you a direct line into the operating system from your desktop PC so you can edit system files, monitor processes, debug configurations, etc.
+---
 
-To use it:
-1. Plug your console into a Linux PC with a usb cable via the OTG port.
-2. Open a terminal and run `sudo screen /dev/ttyACM* 115200`
-3. When prompted, enter the credentials (username: `root`, password: `root`)
+## Recursos Principais
 
-### USB Network
-The USB port can also be a network adapter, so you can log in with SSH and copy files with `scp` or any SFTP client (WinSCP, FileZilla, `sftp://` in your file manager), and the console can use the PC's or a phone's internet. While it's on, MTP is off (the console's USB controller can't offer both at once); the serial console keeps working.
+| Recurso | Firmware Original | boasorteOS |
+| :--- | :--- | :--- |
+| Versão do Linux | Linux-Sunxi 3.4 | Mainline Linux 7.2.9 |
+| Otimização | Fork lento do EmuELEC | Compilado do zero (`armhf neon-vfpv4`) |
+| Tempo de Boot | ~50 segundos | ~10 segundos |
+| Cartão microSD mínimo | 16 GB | 512 MB / 1 GB |
+| Slot TF-2 (2º SD) | Não | Sim (FAT32 / exFAT em `/media/external`) |
+| USB TTY & Rede (SSH) | Não | Sim (`ttyGS0` e `192.168.36.1` via CDC NCM) |
+| USB MTP | Não | Sim (`GA36MB -> HOME` e `External card`) |
+| Swap | No cartão SD (desgasta o SD) | ZRAM `zstd` na RAM (256 MB) |
+| Driver de GPU | Sunxi antigo | Mesa **Lima** |
+| Launcher | EmulationStation (lento) | **Puppy** (instantâneo, fecha ao abrir jogos) |
+| Polling do Gamepad | — | **8 ms** (~125 Hz) |
 
-To switch it on, pick Network under USB in System Settings, or run `usb-mode.sh network` as root (e.g. over the serial console). Files (MTP), or `usb-mode.sh mtp`, switches back, and `usb-mode.sh get` shows the current mode. The mode is kept across reboots.
+---
 
-With the cable plugged in, your PC gets the address `192.168.36.2` from the console. Then run `ssh root@192.168.36.1` (password: `root`), or copy files with `scp game.zip root@192.168.36.1:/home/player/roms/`.
+## Atalhos Globais (Hotkeys)
 
-To give the console internet, share the PC's connection with the console's adapter:
-- Windows: the Sharing tab of the adapter that has the internet (Control Panel -> Network Connections).
-- macOS: System Settings -> General -> Sharing -> Internet Sharing. A Mac only sets up a new adapter while its screen is unlocked.
-- Linux: "Shared to other computers" in the IPv4 settings of the console's connection (NetworkManager).
-- Android 11 or newer: Ethernet tethering, with the console on the phone's OTG adapter and an A-to-C cable.
+| Botões | Ação |
+| :--- | :--- |
+| **FN + VOL+ / VOL-** | Ajustar brilho da tela |
+| **FN + BAIXO** | Alternar saída de áudio (Alto-falante / Fones) |
+| **FN + CIMA** | Exibir/ocultar HUD de CPU/FPS (Mesa Gallium) |
+| **START + SELECT** | Fechar o aplicativo atual normalmente (`SIGTERM`) |
+| **FN + START + SELECT** | Forçar encerramento (`SIGKILL`) do aplicativo atual |
+| **POWER (toque curto)** | Modo Sleep (desliga tela, congela cgroup e trava gamepad) |
 
-The console then also gets an address from the PC or phone, shown in System Settings, and `192.168.36.1` keeps working.
+---
 
-Linux, macOS and Windows 10 (version 1903) or newer need no drivers.
+## Como Adicionar Jogos (Slot 1 ou Slot 2 TF-2)
 
-## Ports / Software
-Visit the [Ports/Software page](SOFTWARE.md) for a growing list of ports and software made for goodluckOS
+- **Via USB (MTP):** conecte o console ao PC e acesse `GA36MB -> HOME` (ou `External card` para o slot 2).
+- **Diretamente no cartão SD:**
+  - **Slot 1:** coloque os jogos na partição `HOME`, dentro de `roms/<sistema>/`.
+  - **Slot 2 (TF-2):** formate em **FAT32** ou **exFAT** e coloque os jogos em `roms/<sistema>/` na raiz do cartão (ex.: `roms/snes/`, `roms/psx/`, `roms/gba/`). Para capas, coloque imagens `.png` em `roms/<sistema>/icons/` com o mesmo nome do arquivo da ROM.
+  - Antes de remover o cartão TF-2 com o console ligado, execute **System → Eject TF-2** no Puppy.
 
-## How Do I Install goodluckOS?
-The [user guide](USER_GUIDE.md) covers installation, expanding HOME, adding games and cores, and backing up before an update.
+Para instruções detalhadas de uso, backup de saves e adição de cores, consulte o [Guia do Usuário](USER_GUIDE.md) e o [Guia de Build](BUILD.md).
 
-Check out the [Firmware Builder](https://codezombie.github.io/goodluckOS/download.html) for instructions and video guides.
+---
 
-You'll need a backup of at least the first 128mb of the original microSD card that came with your device.
+## USB TTY e Rede USB (SSH)
 
-Don't have the original microSD card? Open an issue here on github, we have microSD card dumps for several hardware variants, and one of them may work for you. We'll get you sorted out.
+- **Console Serial (TTY):** conecte a porta OTG no PC e abra a porta serial a `115200` baud (usuário `root`, senha `root`).
+- **Rede USB (SSH / SCP):** ative **Network** em **System Settings** (ou rode `usb-mode.sh network`). O console assume o IP `192.168.36.1` (acesse com `ssh root@192.168.36.1`, senha `root`). Para voltar ao MTP, selecione **Files (MTP)** ou rode `usb-mode.sh mtp`.
 
-## What still needs to be done
-- Headphone auto-detection. We have reason to believe some GA36-MB variants simply lack the hardware to do this.
-- More LibRetro cores
-- Fine tune existing LibRetro cores for best performance.
-- EmulationStation (as an optional replacement for Puppy)
-- CPU Overclocking
+---
 
-## Supported Devices
-Every known variant of the GA36-MB is supported. This includes "Tekko" branded devices.
+## Licença e Créditos
 
-### Display Panels
-The GA36-MB family of devices ship with at least two different display panels. gooduckOS supports both, but we haven't yet found a good way to determine which panel you have ahead of time. For now, just try both until one works.
+Projeto licenciado sob **GNU General Public License v2.0** ([LICENSE](LICENSE)).  
+Baseado no trabalho original de [CodeZombie/goodluckOS](https://github.com/CodeZombie/goodluckOS).
 
-If the Firmware Builder tells you your device is not supported, you may have a new variant we've never seen before. In that case, send us your script.bin file so we can verify that goodluckOS is safe for your device. We'll update you when we support it.
-
-#### Coming Soon:
-- R36MAX
-- F35v
-- Gaminja Batocera K36 -- _[Nov 8, 2026 Update] This device has been purchased by our development team. Support coming soon._
-- Other A23/A33-based devices
-
-Know of another Allwinner-based handheld not listed on this page? Open a new [Issue](https://github.com/CodeZombie/goodluckOS/issues) and let me know!
-
-If you have one such device, and some spare time, leave an issue on Github and we'll work with you to build support for it and get it running on your hardware.
-
-Alternatively, consider contributing to the [Device Fund](https://ko-fi.com/jeremyclark) so we can purchase new consoles and port goodluckOS to them.
-
-## Puppy
-Puppy is goodluckOS' default application launcher. It's what you see when you start goodluckOS.
-Read more about Puppy [here](rootfs/package/puppy/PUPPY.md).
-
-## How do I add games?
-Plug the console into your PC with a USB cable and open `GA36MB -> HOME` (Windows: This PC; Linux: your file manager; macOS needs an MTP app such as [OpenMTP](https://openmtp.ganeshrvel.com/)). Or plug the SD card into your PC and open up the HOME partition. In there you'll find a `roms` folder with a few subfolders for each system. Add your roms to those.
-
-If the console was connected to a charger when it booted (no PC), restart it before plugging it into a PC to get MTP; the serial console works either way. Games copied while Puppy is open show up after you reopen it.
-
-On a PC's USB the battery charges up to 90% and then rests, so a console left plugged in for days doesn't wear its battery out. It charges again once the cable comes out and goes back in, or at 50% if a game drains it while plugged in. A charger with no PC behind it charges to full.
-
-To add custom art to Puppy, add an image file into the `icons` folder in your rom folder with the same name as the rom file. (eg. if your game is `roms/snes/super-mario.smc`, your image would be `roms/snes/icons/super-mario.png`)
-
-### Second card (TF-2 slot)
-A FAT32/exFAT card in the second slot is found when the console starts, and its games show up in each system's tab. Put them in a `roms` folder with the same system folders as HOME (`roms/snes`, `roms/psx`, `roms/gba`...), and covers in each folder's `icons`. A card with no `roms` folder gets the folders created the first time it's mounted; existing folders and files are never touched.
-
-Puppy finds games by folder, not by file type: games loose on the card, or in the wrong system's folder, won't show up or won't start.
-
-## Does goodluckOS come with any games?
-goodluckOS ships with Chocolate Doom and a shareware Doom wad.
-
-goodluckOS will never be distributed with unauthorized copyright-protected materials. If you own the copyright to any games (or know of any permissively-licensed/CC games) that you think might make a good fit, please open an Issue! We would love to include more small, high-quality games with the OS by default.
-
-## Ports
-The fantastic `rincewindcz` has created and maintains a growing library of ports made for goodluckOS, available for download at [https://ga36.genserek.net/](https://ga36.genserek.net/).
-
-# Development
-
-## How Do I Build It?
-GoodluckOS uses a novel four-step containerized build system featuring Buildroot. This means the OS can be configured and built extremely easily and portably with no extra dependencies at all besides Docker and Docker Compose (or Podman).
-
-Take a look at [BUILD.MD](BUILD.md) for instructions and guidelines.
-
-## Design Philosophy
-goodluckOS has been designed with a few core principles:
-- The core OS will ship with at most one tool for any job. Duplicate functionality is duplicate bugs.
-- goodluckOS should strive to be as battery-efficient as possible. If a not-strictly-necessary pretty UI feature uses more resources than an uglier alternative, the uglier alternative will be preferred.
-- Do not reinvent the wheel. Opt to use existing packages instead of writing them from scratch so long as they don't conflict with the previous principles.
-- Anything not usable by most people should be distributed as an installable package instead of being baked into the core OS.
-
-Please keep those in mind if you intend for your work to be merged upstream :)
-
-We're currently in the process of choosing a package-management solution for goodluckOS, so if your application/feature is not approved for merging upstream please feel free to package it up as an installable application and we would be happy to advertise it as an optional feature for goodluckOS.
-
-## AI Contribution Policy
-Contributors should feel free to use any tool at their disposal to write their code. Good code is good code regardless who (or what) wrote it. However, large systems that have not been properly tested, documented, or are not understood by the human contributors will _not_ be accepted until all of these conditions are met. This rule applies to both human written code and LLM-generated code.
-
-## LICENSE
-This project is licensed under the GNU GENERAL PUBLIC LICENSE VERSION 2.0 see the [LICENSE](LICENSE) file for details.
-
-# DISCLAIMER
-**WARNING**: The GNU General Public License v2 covers this in more detail, but to re-iterate: This software has the potential to permanently damage your hardware. You alone are responsible for _all_ damages, and the ensuing results of said damages that may occur as a result of using, or attempting to use this software.
+> **AVISO:** Este software tem potencial para danificar seu hardware. Você é o único responsável por qualquer dano decorrente do uso.
