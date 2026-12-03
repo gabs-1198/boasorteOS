@@ -86,6 +86,7 @@ bool write_request_flag(std::string& err) {
         return false;
     }
 
+    close(fd);
     sync();
     return true;
 }

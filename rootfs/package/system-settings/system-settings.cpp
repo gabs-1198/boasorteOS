@@ -2,10 +2,14 @@
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_sdlrenderer2.h"
+#include <algorithm>
+#include <cstdio>
 #include <fstream>
 #include <vector>
 #include <fcntl.h>
 #include <unistd.h>
+#include <sys/statvfs.h>
+#include <sys/sysinfo.h>
 #include <alsa/asoundlib.h>
 #include <arpa/inet.h>
 #include <ifaddrs.h>
@@ -15,7 +19,21 @@
 const char* ALSA_MIXER_NAME = "Headphone";
 const char* ALSA_CARD = "GA36mbAudio";
 
+int get_max_brightness() {
+    std::ifstream file("/sys/class/backlight/backlight/max_brightness");
+    int max_b = 10;
+    if (file.is_open() && (file >> max_b) && max_b > 0) {
+        return max_b;
+    }
+    return 10;
+}
+
 int get_brightness() {
+    std::ifstream file("/sys/class/backlight/backlight/brightness");
+    int b = 5;
+    if (file.is_open() && (file >> b)) {
+        return std::clamp(b, 1, get_max_brightness());
+    }
     return 5;
 }
 void set_brightness(int brightness) {
@@ -23,6 +41,52 @@ void set_brightness(int brightness) {
     if (file.is_open()) {
         file << brightness;
     }
+}
+
+bool get_audio_headphones() {
+    FILE* p = popen("/usr/local/bin/audio-output.sh get 2>/dev/null", "r");
+    if (!p) return false;
+    char buf[32] = {};
+    fgets(buf, sizeof(buf), p);
+    pclose(p);
+    return std::string(buf).find("headphones") != std::string::npos;
+}
+
+void set_audio_headphones(bool headphones) {
+    system(headphones ? "doas /usr/local/bin/audio-output.sh headphones"
+                      : "doas /usr/local/bin/audio-output.sh speaker");
+}
+
+std::string get_cpu_temp_str() {
+    std::ifstream file("/sys/class/thermal/thermal_zone0/temp");
+    int milli = 0;
+    if (file.is_open() && (file >> milli)) {
+        char buf[32];
+        snprintf(buf, sizeof(buf), "%.1f C", milli / 1000.0);
+        return buf;
+    }
+    return "N/A";
+}
+
+std::string get_ram_usage_str() {
+    struct sysinfo info;
+    if (sysinfo(&info) != 0) return "N/A";
+    unsigned long total_mb = (info.totalram * info.mem_unit) / (1024 * 1024);
+    unsigned long free_mb = (info.freeram * info.mem_unit) / (1024 * 1024);
+    unsigned long used_mb = total_mb > free_mb ? total_mb - free_mb : 0;
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%lu / %lu MB", used_mb, total_mb);
+    return buf;
+}
+
+std::string get_storage_free_str(const char* path) {
+    struct statvfs vfs;
+    if (statvfs(path, &vfs) != 0) return "Not mounted";
+    double free_gb = (double)vfs.f_bavail * vfs.f_frsize / (1024.0 * 1024.0 * 1024.0);
+    double total_gb = (double)vfs.f_blocks * vfs.f_frsize / (1024.0 * 1024.0 * 1024.0);
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%.2f / %.2f GB free", free_gb, total_gb);
+    return buf;
 }
 
 // The USB data port: HOME over MTP, or a network adapter for SSH and the PC's shared internet (usb-mode.sh)
@@ -172,6 +236,21 @@ int main(int argc, char* argv[]) {
     ImGui_ImplSDLRenderer2_Init(renderer);
 
     ImGui::GetStyle().FontScaleMain = 1.65;
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowRounding = 0.0f;
+    style.FrameRounding = 6.0f;
+    style.GrabRounding = 6.0f;
+    style.ItemSpacing = ImVec2(10.0f, 8.0f);
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.09f, 0.09f, 0.11f, 1.00f);
+    style.Colors[ImGuiCol_FrameBg] = ImVec4(0.18f, 0.18f, 0.21f, 1.00f);
+    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.28f, 0.28f, 0.32f, 1.00f);
+    style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.35f, 0.32f, 0.18f, 1.00f);
+    style.Colors[ImGuiCol_SliderGrab] = ImVec4(1.00f, 0.80f, 0.24f, 1.00f);
+    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(1.00f, 0.88f, 0.45f, 1.00f);
+    style.Colors[ImGuiCol_CheckMark] = ImVec4(1.00f, 0.80f, 0.24f, 1.00f);
+    style.Colors[ImGuiCol_Button] = ImVec4(0.22f, 0.22f, 0.26f, 1.00f);
+    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.34f, 0.30f, 0.16f, 1.00f);
+    style.Colors[ImGuiCol_ButtonActive] = ImVec4(1.00f, 0.80f, 0.24f, 0.85f);
 
     SDL_GameController* controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
@@ -183,17 +262,19 @@ int main(int argc, char* argv[]) {
 
     // Settings Values
     bool usb_network = get_usb_network();
+    int max_brightness = get_max_brightness();
     int display_brightness = get_brightness();
     int current_volume = get_alsa_volume();
     bool current_mute = get_alsa_mute();
+    bool audio_headphones = get_audio_headphones();
 
 
     bool running = true;
     while (running) {
         SDL_Event event;
 
-        // On the USB network, redraw every second so the address shows up when the PC hands it out
-        if (usb_network ? SDL_WaitEventTimeout(&event, 1000) : SDL_WaitEvent(&event)) {
+        // Refresh every second when USB network is active or to keep System Info live
+        if (SDL_WaitEventTimeout(&event, 1000)) {
             do {
                 ImGui_ImplSDL2_ProcessEvent(&event);
                 if (event.type == SDL_QUIT) {
@@ -213,12 +294,12 @@ int main(int argc, char* argv[]) {
                                         ImGuiWindowFlags_NoSavedSettings;
 
         ImGui::Begin("Settings", nullptr, window_flags);
-        ImGui::Text("System Settings");
+        ImGui::Text("boasorteOS - System Settings");
         ImGui::Separator();
         ImGui::Spacing();
 
         section_headear("Display");
-        if (ImGui::SliderInt("Brightness", &display_brightness, 1, 10)) {
+        if (ImGui::SliderInt("Brightness", &display_brightness, 1, max_brightness)) {
             set_brightness(display_brightness);
         }
 
@@ -234,6 +315,16 @@ int main(int argc, char* argv[]) {
 
         if (ImGui::Checkbox("Global Mute", &current_mute)) {
             set_alsa_mute(current_mute);
+        }
+        ImGui::SameLine();
+        if (ImGui::RadioButton("Speaker", !audio_headphones) && audio_headphones) {
+            audio_headphones = false;
+            set_audio_headphones(false);
+        }
+        ImGui::SameLine();
+        if (ImGui::RadioButton("Headphones", audio_headphones) && !audio_headphones) {
+            audio_headphones = true;
+            set_audio_headphones(true);
         }
 
         section_headear("USB");
@@ -256,21 +347,10 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        if (ImGui::Button("System Settings")) {
-            // CPU Governer [select box]
-            // CPU info [label]
-            // Ram info [label]
-            // Show free space on SD card
-            // Maybe move this to a dedicated System Info app?
-        }
-        if (ImGui::Button("Input Settings")) {
-            // Swap A/B [toggle]
-            // Input Tester (maybe this should be it's own app?)
-        }
-        if (ImGui::Button("Date/Time")) {
-            // Set date
-            // Set Time
-        }
+        section_headear("System Info");
+        ImGui::Text("CPU Temp: %s   |   RAM: %s", get_cpu_temp_str().c_str(), get_ram_usage_str().c_str());
+        ImGui::Text("HOME: %s", get_storage_free_str("/home/player").c_str());
+        ImGui::Text("TF-2: %s", get_storage_free_str("/media/external").c_str());
 
         ImGui::Spacing();
         if (ImGui::Button("Exit Application")) {

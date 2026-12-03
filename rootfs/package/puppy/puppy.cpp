@@ -48,6 +48,8 @@ constexpr Uint32 kInputPollMs       = 10;   // see waitEvent()
 constexpr int kStickPress           = 16000; // left stick counts as a direction past about half travel...
 constexpr int kStickRelease         = 8000;  // ...and lets go below about a quarter (axes span +-32767)
 constexpr size_t kMaxCachedIcons    = 64;
+constexpr size_t kMaxCachedTexts    = 128;
+constexpr int kPageJump             = 5;
 
 constexpr SDL_Color kWhite  {255, 255, 255, 255};
 constexpr SDL_Color kGrey   {170, 170, 170, 255};
@@ -100,24 +102,104 @@ static std::string shellQuote(const std::string& s) {
     return out;
 }
 
-static void drawSurface(SDL_Renderer* r, SDL_Surface* s, int x, int y, int maxW = 0) {
-    SDL_Texture* t = SDL_CreateTextureFromSurface(r, s);
-    if (!t) return;
-    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
-    int w = (maxW > 0) ? std::min(s->w, maxW) : s->w;   // clip, don't squash
-    SDL_Rect src{0, 0, w, s->h};
-    SDL_Rect dst{x, y, w, s->h};
-    SDL_RenderCopy(r, t, &src, &dst);
-    SDL_DestroyTexture(t);
-}
+class TextCache {
+public:
+    struct CachedText {
+        SDL_Texture* tex = nullptr;
+        int w = 0, h = 0;
+    };
 
-static void drawText(SDL_Renderer* r, TTF_Font* font, const std::string& text, int x, int y, SDL_Color color, int maxW = 0) {
-    if (!font || text.empty()) return;
-    SDL_Surface* s = TTF_RenderUTF8_Blended(font, text.c_str(), color);
-    if (!s) return;
-    drawSurface(r, s, x, y, maxW);
-    SDL_FreeSurface(s);
-}
+    explicit TextCache(SDL_Renderer* r) : renderer(r) {}
+
+    ~TextCache() {
+        for (auto& [k, slot] : slots) {
+            if (slot.item.tex) SDL_DestroyTexture(slot.item.tex);
+        }
+    }
+
+    TextCache(const TextCache&) = delete;
+    TextCache& operator=(const TextCache&) = delete;
+
+    void draw(TTF_Font* font, const std::string& text, int x, int y, SDL_Color color, int maxW = 0, int wrapW = 0) {
+        if (!font || text.empty()) return;
+        CachedText item = get(font, text, color, wrapW);
+        if (!item.tex) return;
+        int w = (maxW > 0 && wrapW == 0) ? std::min(item.w, maxW) : item.w;
+        SDL_Rect src{0, 0, w, item.h};
+        SDL_Rect dst{x, y, w, item.h};
+        SDL_RenderCopy(renderer, item.tex, &src, &dst);
+    }
+
+    int height(TTF_Font* font, const std::string& text, SDL_Color color, int wrapW = 0) {
+        if (!font || text.empty()) return 0;
+        return get(font, text, color, wrapW).h;
+    }
+
+private:
+    struct Key {
+        TTF_Font* font;
+        uint32_t rgba;
+        int wrapW;
+        std::string text;
+
+        bool operator<(const Key& o) const {
+            if (font != o.font) return font < o.font;
+            if (rgba != o.rgba) return rgba < o.rgba;
+            if (wrapW != o.wrapW) return wrapW < o.wrapW;
+            return text < o.text;
+        }
+    };
+
+    struct Slot {
+        CachedText item;
+        uint64_t lastUsed = 0;
+    };
+
+    SDL_Renderer* renderer;
+    std::map<Key, Slot> slots;
+    uint64_t clock = 0;
+
+    static uint32_t packColor(SDL_Color c) {
+        return ((uint32_t)c.r << 24) | ((uint32_t)c.g << 16) | ((uint32_t)c.b << 8) | c.a;
+    }
+
+    CachedText get(TTF_Font* font, const std::string& text, SDL_Color color, int wrapW) {
+        Key k{font, packColor(color), wrapW, text};
+        auto it = slots.find(k);
+        if (it != slots.end()) {
+            it->second.lastUsed = ++clock;
+            return it->second.item;
+        }
+
+        if (slots.size() >= kMaxCachedTexts) evictOldest();
+
+        CachedText item;
+        SDL_Surface* s = (wrapW > 0)
+            ? TTF_RenderUTF8_Blended_Wrapped(font, text.c_str(), color, wrapW)
+            : TTF_RenderUTF8_Blended(font, text.c_str(), color);
+        if (s) {
+            item.tex = SDL_CreateTextureFromSurface(renderer, s);
+            if (item.tex) {
+                SDL_SetTextureBlendMode(item.tex, SDL_BLENDMODE_BLEND);
+                item.w = s->w;
+                item.h = s->h;
+            }
+            SDL_FreeSurface(s);
+        }
+
+        slots[std::move(k)] = Slot{item, ++clock};
+        return item;
+    }
+
+    void evictOldest() {
+        auto oldest = slots.begin();
+        for (auto it = slots.begin(); it != slots.end(); ++it) {
+            if (it->second.lastUsed < oldest->second.lastUsed) oldest = it;
+        }
+        if (oldest->second.item.tex) SDL_DestroyTexture(oldest->second.item.tex);
+        slots.erase(oldest);
+    }
+};
 
 static int textWidth(TTF_Font* font, const std::string& text) {
     int w = 0, h = 0;
@@ -227,7 +309,7 @@ struct Entry {
     std::string command;
     std::string iconPath;
 
-    void render(SDL_Renderer* r, IconCache& icons, TTF_Font* badgeFont, int x, int y, bool selected, bool autostart) const {
+    void render(SDL_Renderer* r, IconCache& icons, TextCache& texts, TTF_Font* badgeFont, int x, int y, bool selected, bool autostart) const {
         SDL_Rect cell{x, y, kCellWidth, kCellHeight};
         SDL_SetRenderDrawColor(r, kTile.r, kTile.g, kTile.b, kTile.a);
         SDL_RenderFillRect(r, &cell);
@@ -239,6 +321,11 @@ struct Entry {
         }
 
         if (selected) {
+            // Subtle outer glow + crisp primary border
+            SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, 80);
+            SDL_Rect outer{x - 2, y - 2, kCellWidth + 4, kCellHeight + 4};
+            SDL_RenderDrawRect(r, &outer);
+
             SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, kYellow.a);
             SDL_Rect strips[4] = {
                 {x, y, kCellWidth, kBorder},                                // top
@@ -257,7 +344,7 @@ struct Entry {
             SDL_Rect badge{x, y, tw + padX * 2, th + padY * 2};
             SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, kYellow.a);
             SDL_RenderFillRect(r, &badge);
-            drawText(r, badgeFont, label, badge.x + padX, badge.y + padY, kBlack);
+            texts.draw(badgeFont, label, badge.x + padX, badge.y + padY, kBlack);
         }
     }
 };
@@ -473,12 +560,13 @@ static std::vector<Category> loadCatalog() {
     std::vector<Record> records;
     for (const char* path : kAppsFiles) parseAppsFile(path, records);
 
-    //parse indiviual .puppy files in ~/.local/share/applications
+    //parse individual .puppy files in ~/.local/share/applications
     for (const auto& path : kPuppyFiles) {
-        if (!fs::exists(path) || !fs::is_directory(path)) continue;
-        for (const auto& entry : fs::directory_iterator(path)) {
-            if (entry.path().extension() == ".puppy") {
-                parseAppsFile(entry.path().string(), records);
+        std::error_code ec;
+        if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) continue;
+        for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
+            if (it->path().extension() == ".puppy") {
+                parseAppsFile(it->path().string(), records);
             }
         }
     }
@@ -565,7 +653,17 @@ static bool waitEvent(SDL_Event* ev, int timeoutMs) {
     }
 }
 
-static int readBattery() {
+struct BatteryInfo {
+    int capacity = -1;
+    bool charging = false;
+    bool operator==(const BatteryInfo& o) const {
+        return capacity == o.capacity && charging == o.charging;
+    }
+    bool operator!=(const BatteryInfo& o) const { return !(*this == o); }
+};
+
+static BatteryInfo readBattery() {
+    BatteryInfo info;
     std::error_code ec;
     for (fs::directory_iterator it("/sys/class/power_supply", ec), end; !ec && it != end; it.increment(ec)) {
         std::ifstream typeFile(it->path() / "type");
@@ -573,9 +671,13 @@ static int readBattery() {
         if (!(typeFile >> type) || type != "Battery") continue;
         std::ifstream capFile(it->path() / "capacity");
         int cap;
-        if (capFile >> cap) return std::clamp(cap, 0, 100);
+        if (capFile >> cap) info.capacity = std::clamp(cap, 0, 100);
+        std::ifstream statusFile(it->path() / "status");
+        std::string status;
+        if (statusFile >> status) info.charging = (status == "Charging");
+        return info;
     }
-    return -1; // no battery
+    return info; // no battery
 }
 
 class Ui {
@@ -612,10 +714,12 @@ public:
         else std::cerr << "Warning: could not load /usr/share/puppy/assets/overlay.png\n";
 
         icons = std::make_unique<IconCache>(renderer, "/usr/share/puppy/assets/fallback.png");
+        texts = std::make_unique<TextCache>(renderer);
         ok_ = true;
     }
 
     ~Ui() {
+        texts.reset();
         icons.reset();
         if (overlay) SDL_DestroyTexture(overlay);
         for (TTF_Font* f : {uiFont, titleFont, descFont, badgeFont}) if (f) TTF_CloseFont(f);
@@ -629,7 +733,7 @@ public:
 
     bool ok() const { return ok_; }
 
-    void render(const Model& m, int battery) {
+    void render(const Model& m, const BatteryInfo& battery) {
         SDL_SetRenderDrawColor(renderer, kClear.r, kClear.g, kClear.b, kClear.a);
         SDL_RenderClear(renderer);
 
@@ -642,7 +746,7 @@ public:
             for (int c = 0; c < (int)entries.size(); ++c) {
                 int x = kSelX + (c - rowCol) * kPitchX;
                 if (x >= kScreenW || x + kCellWidth <= 0) continue;
-                entries[c].render(renderer, *icons, badgeFont, x, y,
+                entries[c].render(renderer, *icons, *texts, badgeFont, x, y,
                                   r == m.row && c == rowCol, m.isAutoStart(r, c));
             }
         }
@@ -659,20 +763,27 @@ private:
     SDL_Texture* overlay = nullptr;
     TTF_Font *uiFont = nullptr, *titleFont = nullptr, *descFont = nullptr, *badgeFont = nullptr;
     std::unique_ptr<IconCache> icons;
+    std::unique_ptr<TextCache> texts;
 
-    void drawText_(const Model& m, int battery) {
+    void drawText_(const Model& m, const BatteryInfo& battery) {
         const int maxW = kScreenW - 2 * kTextMargin;
 
-        if (!m.categories.empty())
-            drawText(renderer, uiFont, m.categories[m.row].name, kTextMargin, kHeaderTextYMargin, kWhite, maxW);
+        std::string batStr = (battery.capacity >= 0)
+            ? (std::to_string(battery.capacity) + "%" + (battery.charging ? " +" : ""))
+            : "AC";
+        int batW = textWidth(uiFont, batStr);
+        SDL_Color batColor = (battery.capacity >= 0 && battery.capacity <= 15 && !battery.charging)
+            ? kYellow : kWhite;
+        texts->draw(uiFont, batStr, kScreenW - kTextMargin - batW, kHeaderTextYMargin, batColor);
 
-        std::string s;
-        if (battery >= 0) {
-            s = std::to_string(battery);
-        } else {
-            s = "??";
+        if (!m.categories.empty()) {
+            const Category& cat = m.categories[m.row];
+            std::string header = cat.name;
+            if (!cat.entries.empty()) {
+                header += " (" + std::to_string(cat.col + 1) + "/" + std::to_string(cat.entries.size()) + ")";
+            }
+            texts->draw(uiFont, header, kTextMargin, kHeaderTextYMargin, kWhite, maxW - batW - 16);
         }
-        drawText(renderer, uiFont, s, kScreenW - kTextMargin - textWidth(uiFont, s), kHeaderTextYMargin, kWhite);
 
         const Entry* e = m.selected();
         if (!e) return;
@@ -680,47 +791,48 @@ private:
         const int bottom = kScreenH - kTextMargin;
         int descH = 0;
         if (descFont && !e->description.empty()) {
-            SDL_Surface* s = TTF_RenderUTF8_Blended_Wrapped(descFont, e->description.c_str(), kGrey, maxW - 142);
-            if (s) {
-                descH = s->h;
-                drawSurface(renderer, s, kTextMargin, bottom - descH);
-                SDL_FreeSurface(s);
-            }
+            descH = texts->height(descFont, e->description, kGrey, maxW - 142);
+            texts->draw(descFont, e->description, kTextMargin, bottom - descH, kGrey, 0, maxW - 142);
         }
         if (titleFont) {
             int titleH = TTF_FontHeight(titleFont);
-            drawText(renderer, titleFont, e->name, kTextMargin, bottom - descH - titleH, kWhite, maxW - 142);
+            texts->draw(titleFont, e->name, kTextMargin, bottom - descH - titleH, kWhite, maxW - 142);
         }
     }
 };
 
-enum class Action { None, Up, Down, Left, Right, Launch, ToggleAutoStart };
+enum class Action { None, Up, Down, Left, Right, PageLeft, PageRight, Launch, ToggleAutoStart };
 
 static Action actionFromKey(SDL_Keycode k) {
     switch (k) {
-        case SDLK_UP:     return Action::Up;
-        case SDLK_DOWN:   return Action::Down;
-        case SDLK_LEFT:   return Action::Left;
-        case SDLK_RIGHT:  return Action::Right;
-        case SDLK_RETURN: return Action::Launch;
-        case SDLK_SPACE:  return Action::ToggleAutoStart;
-        default:          return Action::None;
+        case SDLK_UP:       return Action::Up;
+        case SDLK_DOWN:     return Action::Down;
+        case SDLK_LEFT:     return Action::Left;
+        case SDLK_RIGHT:    return Action::Right;
+        case SDLK_PAGEUP:   return Action::PageLeft;
+        case SDLK_PAGEDOWN: return Action::PageRight;
+        case SDLK_RETURN:   return Action::Launch;
+        case SDLK_SPACE:    return Action::ToggleAutoStart;
+        default:            return Action::None;
     }
 }
 
 static bool isDirection(Action a) {
-    return a == Action::Up || a == Action::Down || a == Action::Left || a == Action::Right;
+    return a == Action::Up || a == Action::Down || a == Action::Left || a == Action::Right
+        || a == Action::PageLeft || a == Action::PageRight;
 }
 
 static Action actionFromButton(Uint8 b) {
     switch (b) {
-        case SDL_CONTROLLER_BUTTON_DPAD_UP:    return Action::Up;
-        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  return Action::Down;
-        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  return Action::Left;
-        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return Action::Right;
-        case SDL_CONTROLLER_BUTTON_A:          return Action::Launch;
-        case SDL_CONTROLLER_BUTTON_Y:          return Action::ToggleAutoStart;
-        default:                               return Action::None;
+        case SDL_CONTROLLER_BUTTON_DPAD_UP:       return Action::Up;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     return Action::Down;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     return Action::Left;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    return Action::Right;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return Action::PageLeft;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::PageRight;
+        case SDL_CONTROLLER_BUTTON_A:             return Action::Launch;
+        case SDL_CONTROLLER_BUTTON_Y:             return Action::ToggleAutoStart;
+        default:                                  return Action::None;
     }
 }
 
@@ -767,7 +879,7 @@ int main() {
 
     bool running = true;
     bool dirty = true;
-    int shownBattery = -2;
+    BatteryInfo shownBattery;
     Uint32 lastActivity = SDL_GetTicks();
     Action held = Action::None;
     Uint32 nextRepeat = 0;
@@ -844,10 +956,12 @@ int main() {
             }
 
             switch (action) {
-                case Action::Up:    model.move(0, -1); break;
-                case Action::Down:  model.move(0, 1);  break;
-                case Action::Left:  model.move(-1, 0); break;
-                case Action::Right: model.move(1, 0);  break;
+                case Action::Up:        model.move(0, -1); break;
+                case Action::Down:      model.move(0, 1);  break;
+                case Action::Left:      model.move(-1, 0); break;
+                case Action::Right:     model.move(1, 0);  break;
+                case Action::PageLeft:  model.move(-kPageJump, 0); break;
+                case Action::PageRight: model.move(kPageJump, 0);  break;
                 case Action::ToggleAutoStart: toggleAutoStart(model); break;
                 case Action::Launch:
                     held = Action::None;
