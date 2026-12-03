@@ -5,7 +5,8 @@ Um firmware customizado rápido, leve, moderno e otimizado em português para co
 > [!IMPORTANT]
 > **O boasorteOS é um software experimental.**
 >
-> Use o [Adaptador de Imagem / Firmware Builder](docs/download.html) (100% local no navegador) para adaptar uma imagem `goodluckOS-*.img` existente (preservando sua partição `HOME` com ROMs e saves) ou construir uma imagem nova a partir do dump original do cartão SD.
+> Acesse o site oficial: **[https://gabs-1198.github.io/boasorteOS/](https://gabs-1198.github.io/boasorteOS/)**  
+> Use o **[Adaptador de Imagem / Firmware Builder](https://gabs-1198.github.io/boasorteOS/download.html)** (100% local no navegador) para adaptar uma imagem `goodluckOS-*.img` existente (preservando sua partição `HOME` com ROMs e saves) ou construir uma imagem nova a partir do dump original do cartão SD.
 
 ---
 
@@ -29,7 +30,7 @@ Além de toda a base do **goodluckOS** (Mainline Linux 7.2.9, Lima GPU, ZRAM, Pu
   - Fechamento correto do descritor de arquivo (`close(fd)`) em `write_request_flag()`.
 - **Serial USB dinâmico ([S30usb-gadget](rootfs/board/my-device/rootfs-overlay/etc/init.d/S30usb-gadget))**:
   - Número de série USB derivado do CID do cartão SD (`/sys/block/mmcblk0/device/cid`).
-- **Adaptador Web `goodluckOS` → `boasorteOS` ([docs/download.html](docs/download.html))**:
+- **Adaptador Web `goodluckOS` → `boasorteOS` ([Página Online](https://gabs-1198.github.io/boasorteOS/download.html) · [docs/download.html](docs/download.html))**:
   - Ferramenta 100% offline no navegador para migrar uma imagem `goodluckOS` existente para `boasorteOS`, com opção de preservar a partição `HOME` (jogos, capas e saves).
 - **Documentação Visual ([ARCHITECTURE.md](ARCHITECTURE.md))**:
   - Diagramas Mermaid detalhando hardware, particionamento, supervisor `appctl` (cgroups v2) e modo sleep.
