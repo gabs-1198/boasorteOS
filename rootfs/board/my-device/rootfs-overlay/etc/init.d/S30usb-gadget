@@ -73,10 +73,11 @@ case "$1" in
     echo 0x02 > bDeviceSubClass
     echo 0x01 > bDeviceProtocol
 
-    # Set English strings
+    # Set English strings (derive serial from SD card CID when available)
     mkdir -p strings/0x409
-    echo "0123456789" > strings/0x409/serialnumber
-    echo "goodluckOS"  > strings/0x409/manufacturer
+    cid_serial=$(cut -c17-26 /sys/block/mmcblk0/device/cid 2>/dev/null)
+    echo "${cid_serial:-0123456789}" > strings/0x409/serialnumber
+    echo "boasorteOS"  > strings/0x409/manufacturer
     echo "GA36MB" > strings/0x409/product
 
     # Create the configuration

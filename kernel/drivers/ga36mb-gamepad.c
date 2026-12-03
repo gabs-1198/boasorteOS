@@ -71,8 +71,8 @@ static void gamepad_poll(struct work_struct *work) {
     /* Sync events */
     input_sync(gp->idev);
 
-    /* re-runn in 16ms */
-    schedule_delayed_work(&gp->poll_work, msecs_to_jiffies(16));
+    /* re-run in 8ms (~125 Hz) for lower input latency */
+    schedule_delayed_work(&gp->poll_work, msecs_to_jiffies(8));
 }
 
 static size_t serial_analog_sticks_receive_buf(struct serdev_device *serdev, const unsigned char *buf, size_t count) {
