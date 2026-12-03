@@ -32,6 +32,8 @@ Além de toda a base do **goodluckOS** (Mainline Linux 7.2.9, Lima GPU, ZRAM, Pu
   - Número de série USB derivado do CID do cartão SD (`/sys/block/mmcblk0/device/cid`).
 - **Adaptador Web `goodluckOS` → `boasorteOS` ([Página Online](https://gabs-1198.github.io/boasorteOS/download.html) · [docs/download.html](docs/download.html))**:
   - Ferramenta 100% offline no navegador para migrar uma imagem `goodluckOS` existente para `boasorteOS`, com opção de preservar a partição `HOME` (jogos, capas e saves).
+- **Atualização Fácil no Boot ([S01system-update](rootfs/board/my-device/rootfs-overlay/etc/init.d/S01system-update))**:
+  - Não precisa formatar o SD para atualizar! Basta jogar uma nova imagem `boasorteOS*.img` (ou `android_boot.img` / `rootfs.tar`) na pasta `HOME/update/` e reiniciar o console — ele aplica o novo sistema preservando jogos, saves e configurações, e reinicia sozinho.
 - **Documentação Visual ([ARCHITECTURE.md](ARCHITECTURE.md))**:
   - Diagramas Mermaid detalhando hardware, particionamento, supervisor `appctl` (cgroups v2) e modo sleep.
 

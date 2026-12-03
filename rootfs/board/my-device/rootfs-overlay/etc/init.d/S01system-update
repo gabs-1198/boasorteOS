@@ -1,0 +1,128 @@
+#!/bin/sh
+# /etc/init.d/S01system-update
+#
+# Atualização automática no boot sem formatar o cartão SD.
+# Basta colocar um dos arquivos abaixo em /home/player/update/ (HOME/update/):
+#   - Qualquer *.img do boasorteOS (ex: boasorteOS_base_a33_panel1.img ou boasorteOS-*.img)
+#   - android_boot.img (atualiza apenas o kernel + DTB)
+#   - rootfs.tar / rootfs.tar.gz / rootfs.tar.xz (atualiza apenas o rootfs)
+#
+# A partição HOME (jogos, capas, saves e configs) nunca é formatada nem apagada.
+
+[ "$1" = "stop" ] && exit 0
+
+UPDATE_DIR=/home/player/update
+LOG=$UPDATE_DIR/last_update.log
+CONSOLE=/dev/tty1
+LED_PATH=/sys/class/leds/blue:status/brightness
+MMC=/dev/mmcblk0
+KERNEL_SEEK=172032
+ROOTFS_OFFSET=134217728   # 128 MiB
+
+mountpoint -q /home/player || mount /home/player 2>/dev/null || exit 0
+[ -d "$UPDATE_DIR" ] || exit 0
+
+# Procura por arquivos de atualização suportados
+IMG_FILE=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | grep -v '/android_boot\.img$' | head -n 1)
+BOOT_FILE=""
+[ -f "$UPDATE_DIR/android_boot.img" ] && BOOT_FILE="$UPDATE_DIR/android_boot.img"
+ROOTFS_TAR=""
+for ext in tar tar.gz tgz tar.xz; do
+    if [ -f "$UPDATE_DIR/rootfs.$ext" ]; then
+        ROOTFS_TAR="$UPDATE_DIR/rootfs.$ext"
+        break
+    fi
+done
+
+[ -n "$IMG_FILE" ] || [ -n "$BOOT_FILE" ] || [ -n "$ROOTFS_TAR" ] || exit 0
+
+log() {
+    echo "$@" >> "$LOG"
+    { printf '%s\n' "$*" > "$CONSOLE"; } 2>/dev/null
+}
+
+: > "$LOG"
+{ printf '\033[2J\033[H\033[?25l' > "$CONSOLE"; } 2>/dev/null
+echo "1" > "$LED_PATH" 2>/dev/null
+
+log "=== boasorteOS: Atualizacao automatica iniciada ==="
+log "Nao desligue o console..."
+
+UPDATED=0
+
+# 1. Atualização completa via arquivo .img (kernel + rootfs, preservando HOME e bootloader)
+if [ -n "$IMG_FILE" ]; then
+    log "Verificando imagem: $(basename "$IMG_FILE")"
+    MAGIC=$(dd if="$IMG_FILE" bs=1 skip=$((KERNEL_SEEK * 512)) count=8 2>/dev/null)
+    if [ "$MAGIC" != "ANDROID!" ]; then
+        log "ERRO: Cabecalho ANDROID! nao encontrado no setor $KERNEL_SEEK. Ignorando."
+    else
+        MNT=/tmp/upd-rootfs
+        mkdir -p "$MNT"
+        if mount -t ext4 -o loop,ro,offset=$ROOTFS_OFFSET "$IMG_FILE" "$MNT" 2>>"$LOG"; then
+            log "Atualizando kernel..."
+            if dd if="$IMG_FILE" of="$MMC" bs=512 skip=$KERNEL_SEEK seek=$KERNEL_SEEK count=90112 conv=notrunc 2>>"$LOG"; then
+                log "Atualizando sistema (rootfs)..."
+                if tar -C "$MNT" -cf - . | tar -C / -xf - 2>>"$LOG"; then
+                    UPDATED=1
+                    log "Imagem aplicada com sucesso!"
+                else
+                    log "ERRO: falha ao extrair rootfs da imagem."
+                fi
+            else
+                log "ERRO: falha ao gravar kernel."
+            fi
+            umount "$MNT" 2>/dev/null
+        else
+            log "ERRO: nao foi possivel montar a particao ext4 da imagem."
+        fi
+        rmdir "$MNT" 2>/dev/null
+    fi
+    rm -f "$IMG_FILE"
+fi
+
+# 2. Atualização avulsa de kernel (android_boot.img)
+if [ -n "$BOOT_FILE" ]; then
+    log "Verificando kernel: android_boot.img"
+    MAGIC=$(dd if="$BOOT_FILE" bs=1 count=8 2>/dev/null)
+    if [ "$MAGIC" = "ANDROID!" ]; then
+        log "Gravando novo kernel..."
+        if dd if="$BOOT_FILE" of="$MMC" bs=512 seek=$KERNEL_SEEK conv=notrunc 2>>"$LOG"; then
+            UPDATED=1
+            log "Kernel atualizado com sucesso!"
+        else
+            log "ERRO: falha ao gravar android_boot.img."
+        fi
+    else
+        log "ERRO: android_boot.img invalido (sem cabecalho ANDROID!)."
+    fi
+    rm -f "$BOOT_FILE"
+fi
+
+# 3. Atualização avulsa de rootfs (rootfs.tar / .tar.gz / .tar.xz)
+if [ -n "$ROOTFS_TAR" ]; then
+    log "Verificando pacote: $(basename "$ROOTFS_TAR")"
+    if tar -tf "$ROOTFS_TAR" >/dev/null 2>>"$LOG"; then
+        log "Extraindo novo rootfs..."
+        if tar -xpf "$ROOTFS_TAR" -C / 2>>"$LOG"; then
+            UPDATED=1
+            log "Rootfs atualizado com sucesso!"
+        else
+            log "ERRO: falha ao extrair $(basename "$ROOTFS_TAR")."
+        fi
+    else
+        log "ERRO: arquivo $(basename "$ROOTFS_TAR") corrompido."
+    fi
+    rm -f "$ROOTFS_TAR"
+fi
+
+sync
+echo "0" > "$LED_PATH" 2>/dev/null
+
+if [ "$UPDATED" -eq 1 ]; then
+    log "Atualizacao concluida! Reiniciando em 3 segundos..."
+    sleep 3
+    reboot -f
+fi
+
+exit 0

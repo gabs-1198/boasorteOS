@@ -77,5 +77,11 @@ Os saves do RetroArch ficam na partição `HOME` do cartão principal (mesmo par
 
 ## Controles e atualizações
 
-Consulte a tabela de [Atalhos Globais](README.md#atalhos-globais-hotkeys) no `README.md`.  
-Sempre faça backup da pasta `.config` e dos seus jogos na partição `HOME` antes de gravar uma imagem completa do zero.
+Consulte a tabela de [Atalhos Globais](README.md#atalhos-globais-hotkeys) no `README.md`.
+
+### Atualização fácil sem formatar o SD
+Quando já estiver usando o **boasorteOS**, você não precisa regravar o cartão inteiro para atualizar:
+1. Conecte o console via USB (MTP) ou abra a partição `HOME` no PC.
+2. Copie o arquivo de atualização para dentro da pasta **`HOME/update/`** (pode ser qualquer `boasorteOS*.img`, `android_boot.img` ou `rootfs.tar`/`.tar.gz`).
+3. **Reinicie o console** (`System → Reboot` no Puppy).
+4. Na inicialização, o script `S01system-update` valida o arquivo, atualiza o kernel e/ou o sistema mantendo seus jogos, saves e configurações intactos, apaga o arquivo de atualização e reinicia automaticamente. O log fica salvo em `HOME/update/last_update.log`.
