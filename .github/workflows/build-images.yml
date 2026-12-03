@@ -1,0 +1,77 @@
+name: Build boasorteOS Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (ex: v0.1.0)'
+        required: false
+        default: 'v0.1.0-boasorte'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Kernel (Mainline Linux 7.2.9)
+        run: |
+          cd kernel
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Build Home Overlay
+        run: |
+          cd home
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Build Rootfs (Buildroot)
+        run: |
+          cd rootfs
+          chmod +x scripts/configure.sh scripts/build.sh
+          docker compose run --build --rm goodluck-builder bash -c "/src/scripts/configure.sh && /src/scripts/build.sh"
+
+      - name: Build Final Base Images (4 variants)
+        run: |
+          cd image
+          chmod +x build.sh
+          ./build.sh
+          ls -lh out/
+
+      - name: Package ZIPs
+        run: |
+          mkdir -p release_zips
+          for img in image/out/goodluck_base_*.img; do
+            base=$(basename "$img" .img)
+            out_name="${base/goodluck_base_/boasorteOS_base_}"
+            mv "$img" "image/out/${out_name}.img"
+            zip -j "release_zips/${out_name}.zip" "image/out/${out_name}.img"
+          done
+          ls -lh release_zips/
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: boasorteOS-base-images
+          path: release_zips/*.zip
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: boasorteOS ${{ github.event.inputs.tag || github.ref_name }}
+          files: release_zips/*.zip
+          draft: false
+          prerelease: false
