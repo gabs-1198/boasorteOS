@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>goodluckOS Firmware Builder</title>
+<title>boasorteOS Image Adapter</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
@@ -38,353 +38,201 @@
       --bad: #ff6b6b;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #161615;
-    --fg: #ecece8;
-    --card: #1f1f1d;
-    --card-muted: #1a1a19;
-    --border: #3a3a36;
-    --muted: #9a9a92;
-    --accent: #6ea0ff;
-    --ok: #4cc26a;
-    --info: #EEDC82;
-    --bad: #ff6b6b;
-  }
   html {
-      /* THE KNOB: 100% = 16px. Try 125%, 137.5%, 150%... everything scales. */
-      font-size: 125%;
-      scroll-padding-top: env(safe-area-inset-top, 0px);
+    font-size: 125%;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
   }
-  [x-cloak] {
-      display: none !important;
-  }
+  [x-cloak] { display: none !important; }
   body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: "Inter", sans-serif;
-      font-optical-sizing: auto;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
   }
   main {
-      max-width: 45rem;
-      margin: 0 auto;
-      padding: 1.25rem 1rem 3.75rem;
-      padding-top: 0;
+    max-width: 45rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3.75rem;
+    padding-top: 0;
   }
-  h1 {
-      font-size: 2rem;
-      margin: 0 0 0.25rem;
-  }
-  h2 {
-      font-size: 0.875rem;
-      margin: 1.5rem 0 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--muted);
-  }
-  .thick {
-      font-weight: 800;
-  }
-  .italic {
-      font-style: italic;
-  }
-  .red {
-      color: red;
-  }
-  .subtitle {
-      color: var(--muted);
-      margin: 0 0 0.5rem;
-  }
-  .small-text {
-      font-size: 80%;
-  }
-  .smaller-text {
-      font-size: 60%;
-  }
-  .large-text {
-      font-size: 110%;
-  }
-  .larger-text {
-      font-size: 140%;
-  }
-  .v-center {
-      vertical-align: center;
-  }
-  .center-text {
-      text-align: center;
-  }
-
-  /* Drop zones */
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; }
+  h3 { margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  .thick { font-weight: 800; }
+  .italic { font-style: italic; }
+  .red { color: #e53935; }
+  .gold { color: #ffcd3c; }
+  .subtitle { color: var(--muted); margin: 0 0 0.75rem; }
+  .large-text { font-size: 110%; }
   .drop {
-      display: block;
-      flex: 1;
-      min-width: 0;
-      margin: 0.5rem 0;
-      padding: 0.75rem 0.875rem;
-      cursor: pointer;
-      background: var(--card);
-      border: 2px dashed var(--border);
-      border-radius: 0.625rem;
-      text-align: center;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin: 0.5rem 0;
+    padding: 0.75rem 0.875rem;
+    cursor: pointer;
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: 0.625rem;
+    text-align: center;
   }
-  .drop.over {
-      border-color: var(--accent);
+  .drop.over { border-color: var(--accent); }
+  .drop.done { border-style: solid; border-color: var(--ok); }
+  .drop b { display: block; }
+  .drop span { color: var(--muted); font-size: 0.8125rem; word-break: break-all; }
+  .drop input { display: none; }
+  .row { display: flex; align-items: stretch; gap: 0.5rem; }
+  button, .button {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
   }
-  .drop.done {
-      border-style: solid;
-      border-color: var(--ok);
-  }
-  .drop b {
-      display: block;
-  }
-  .drop span {
-      color: var(--muted);
-      font-size: 0.8125rem;
-      word-break: break-all;
-  }
-  .drop input {
-      display: none;
-  }
-  .row {
-      display: flex;
-      align-items: stretch;
-  }
-
-  /* Buttons and log */
-  button,.button {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      border: 0;
-      border-radius: 0.5rem;
-      padding: 0.625rem 1.125rem;
-      font-size: 0.9375rem;
-      cursor: pointer;
-      margin-bottom: 0.5rem;
-  }
-  button:disabled,.button.disabled {
-      opacity: .4;
-      cursor: not-allowed;
-  }
-  button.secondary,.button.secondary {
-      padding: 0.5rem 0.875rem;
-      font-size: 0.875rem;
-      background: var(--card);
-      color: var(--fg);
-      border: 1px solid var(--border);
+  button.secondary, .button.secondary {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    background: var(--card);
+    color: var(--fg);
+    border: 1px solid var(--border);
   }
   .log {
-      min-height: 1rem;
-      padding: 0.625rem;
-      background: var(--card-muted);
-      border: 1px solid var(--border);
-      margin-bottom: 0.5rem;
-      border-radius: 0.125rem;
-      font: 0.78125rem/1.5 ui-monospace, Menlo, monospace;
-      word-break: break-all;
-  }
-
-  .help-panel {
-    background: var(--bg);
-    box-shadow: 0 0px 0px 0 rgba(0, 0, 0, 0.2), 0 6px 12px 0 rgba(0, 0, 0, 0.19);
-    border-radius: 6px;
-    padding: 0.25rem;
-    margin-right: 0;
-    margin-top:1rem;
-    margin-bottom: 1rem;
-  }
-  .help-panel > header {
-    font-size: 0.9rem;
-    font-weight: 800;
-    padding:0.4rem;
-    padding-left: 0.5rem;
-    color: var(--fg);
-  }
-  .help-panel > article {
-      padding: 0.625rem;
-      color: var(--fg);
-  }
-  .help-panel > article > a, .help-panel > article > a:visited{
-      text-decoration: none;
-      color: var(--accent);
-  }
-  .help-panel > article > a:hover{
-      text-decoration: none;
-      color: var(--fg);
-  }
-
-  .info-panel {
-      padding: 0.625rem;
-      background: var(--bg);
-      border: 1px solid var(--info);
-      border-radius: 0.125rem;
-      margin-bottom: 1rem;
-  }
-  .info-panel > p,h4 {
-      margin-top: 0;
-      margin-bottom: 0.5rem;
-  }
-  .info-panel > h4 {
-      color: var(--info);
-  }
-  .info-panel > ol {
-      margin: 0;
-      padding-left: 1rem;
-  }
-  .info-panel > p > a, .info-panel > p > a:visited {
-      color: var(--muted);
-  }
-  .info-panel > p > a:hover, .info-panel > p > a:visited:hover {
-      color: var(--info);
-  }
-  .code {
-    color: var(--ok);
+    min-height: 1rem;
+    padding: 0.625rem;
     background: var(--card-muted);
-    padding-top: 0.1rem;
-    padding-bottom: 0.1rem;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    border: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+    border-radius: 0.25rem;
+    font: 0.78125rem/1.5 ui-monospace, Menlo, monospace;
+    word-break: break-all;
+  }
+  .info-panel {
+    padding: 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--info);
     border-radius: 0.375rem;
-    font-family: ui-monospace, "Courier New", monospace;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
   }
-  .ok {
-      color: var(--ok);
-  }
-  .bad {
-      color: var(--bad);
-  }
-
-  .button.bad, button.bad {
-      padding: 0.5rem 0.875rem;
-      font-size: 0.875rem;
-      background: var(--card);
-      border: 1px solid var(--bad);
-  }
-  .override {
-      display: block;
-      margin-top: 0.625rem;
-      font-size: 0.8125rem;
-      color: var(--muted);
-  }
-  .download {
-      display: inline-block;
-      text-decoration: none;
-  }
-  .disabled { opacity: 25%;}
+  .info-panel p { margin: 0 0 0.5rem; }
+  .info-panel p:last-child { margin-bottom: 0; }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .download { display: inline-block; text-decoration: none; }
+  .disabled { opacity: 0.3; pointer-events: none; }
   .subhead {
-      transition: color 0.3s ease;
-      color: var(--border);
-      cursor: pointer;
-      float:right;
+    transition: color 0.3s ease;
+    color: var(--muted);
+    cursor: pointer;
+    float: right;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
-  .subhead:hover {
-      color: var(--info);
-  }
+  .subhead:hover { color: var(--info); }
   .active-step {
-      box-sizing: border-box;
-      padding-left: 1rem;
-      border-left-style: solid;
-      border-left-width: 0.375rem;
-      border-color: var(--info);
+    box-sizing: border-box;
+    padding-left: 1rem;
+    border-left: 0.375rem solid var(--info);
   }
-  .fullwidth {
-      width: 100%;
-      text-align: center;
+  .fullwidth { width: 100%; text-align: center; box-sizing: border-box; }
+  .option-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    margin: 0.5rem 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
   }
-  .svg-icon {
-      margin-top: 0.5rem;
+  .nav-back {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
   }
+  .nav-back:hover { color: var(--fg); }
 </style>
 </head>
 
 <body>
-<main x-data="builder" x-cloak @file-chosen="onFile">
-  <h1><span class="thick italic">goodluck<span class="red large-text">OS</span></span></h1>
-  <p class="subtitle">Firmware Builder / Hardware Identifier</p>
-  <div class="help-panel">
-      <header>Video Guides</header>
-      <article>
-          Check out the <a href="https://www.youtube.com/watch?v=bkud4CBHvI8"><i class="bi bi-youtube"></i> Window Video Guide</a>, or the <a href="https://www.youtube.com/watch?v=3RUR5a7hDDs"> <i class="bi bi-youtube"></i> Linux Video Guide</a>
-      </article>
+<main x-data="adapter" x-cloak @file-chosen="onFile">
+  <a href="index.html" class="nav-back"><i class="bi bi-arrow-left"></i> Voltar para boasorteOS</a>
+  <h1><span class="thick italic">boasorte<span class="red large-text">OS</span></span></h1>
+  <p class="subtitle">Adaptador de Imagem (goodluckOS / Stock SD &rarr; boasorteOS)</p>
+
+  <div class="info-panel">
+    <p><strong>Como funciona:</strong> Tudo roda 100% no seu navegador (nenhum arquivo é enviado para a internet).</p>
+    <p>Se você já possui uma imagem <code>goodluckOS-*.img</code> (ou o dump de 128 MiB do cartão original), este adaptador preserva o bootloader/<code>script.bin</code> do seu aparelho e injeta o kernel (<code>8ms</code> gamepad polling) + rootfs otimizado do <strong>boasorteOS</strong>.</p>
   </div>
-  <br/>
+
+  <!-- STEP 1 -->
   <div x-data="{helpOpen: false}" :class="{'active-step': !step1Complete}">
-    <h3>Step 1: Load your SD Card Image <span class="subhead" @click="helpOpen = ! helpOpen">help</span></h3>
+    <h3>Passo 1: Carregue sua imagem goodluckOS (ou Stock SD) <span class="subhead" @click="helpOpen = !helpOpen">ajuda</span></h3>
     <div class="info-panel" x-show="helpOpen">
-        <p>For this step, you'll need an image of the stock microSD card that came with your GA36-MB. You only need the first 128mb, but if the image is larger that's fine.</p>
-        <h4>Windows Guide</h4>
-        <p>Plug the microSD card into your PC with an adapter and create an image with <a href="https://hddguru.com/software/HDD-Raw-Copy-Tool/HDDRawCopy1.20Portable.exe">HDD Raw Copy Tool v1.20</a></p>
-        <h4>Linux Guide</h4>
-        <ol>
-            <li>Plug your microSD card into your computer</li>
-            <li>Run <span class="code">lsblk</span> to find the path to your device file. It'll look like <span class="code">/dev/sdx</span></li>
-            <li>Run <span class="code">dd if=/dev/sdx of=stock_sdcard.img bs=1M count=128 status=progress</span>, where <span class="code">/dev/sdx</span> is the path you found in the previous step.</li>
-        </ol>
+      <p>Selecione o arquivo <code>goodluckOS-*.img</code> que você já tem no PC ou o dump <code>stock_sdcard.img</code> (mínimo 84 MiB / 172032 setores).</p>
+      <p>Se você carregar uma imagem <code>goodluckOS</code> completa (&gt; 512 MiB), poderá optar por manter a sua partição <strong>HOME</strong> (jogos, capas e saves) intacta.</p>
     </div>
-    <div x-data="dropzone" data-kind="stock" @dragover.prevent="dragOver" @dragleave="dragLeave" @drop.prevent="drop">
-        <label class="drop" :class="cssClass">
-        <b>Your original SD card dump</b>
+
+    <div x-data="dropzone" data-kind="source" @dragover.prevent="dragOver" @dragleave="dragLeave" @drop.prevent="drop">
+      <label class="drop" :class="cssClass">
+        <b>Sua imagem goodluckOS-*.img (ou stock_sdcard.img)</b>
         <span x-text="label"></span>
         <input type="file" @change="pick">
-        </label>
+      </label>
     </div>
-        <div class="log" x-show="!step1Logs.isEmpty">
-            <template x-for="line in step1Logs.lines">
-                <div>
-                    <template x-if="line.severity == 'link'">
-                        <a style="margin-left:2rem;" :href="line.text" x-text="line.text"></a>
-                    </template>
-                    <template x-if="line.severity != 'link'">
-                        <div :class="line.severity" x-text="line.text"></div>
-                    </template>
-                </div>
-            </template>
-        </div>
-    <button class="secondary" x-show="hasScriptBin" @click="downloadScriptBin">
-        Download your script.bin
-    </button>
 
-    <button class="bad" x-show="variant && !variant.supported" @click="proceedWithUnsupportedVariant">
-        Proceed Anyway <strong>(THIS MAY DAMAGE YOUR HARDWARE)</strong>
+    <label class="option-box" x-show="hasHomePartition">
+      <input type="checkbox" x-model="preserveHome" @change="rebuildIfReady">
+      <span>Preservar partição <strong>HOME</strong> (ROMs, saves e configs) da imagem carregada</span>
+    </label>
+
+    <div class="log" x-show="!step1Logs.isEmpty">
+      <template x-for="line in step1Logs.lines">
+        <div :class="line.severity" x-text="line.text"></div>
+      </template>
+    </div>
+
+    <button class="secondary" x-show="hasScriptBin" @click="downloadScriptBin">
+      Baixar script.bin extraído
+    </button>
+    <button class="secondary" x-show="sourceFile && !step1Complete" @click="proceedAnyway">
+      Prosseguir mesmo assim (imagem customizada)
     </button>
   </div>
 
+  <!-- STEP 2 -->
   <div :class="{'active-step': !step2Complete && step1Complete, 'disabled': !step1Complete}" x-data="{helpOpen: false}">
-    <h3>Step 2: Prepare Base Image <span class="subhead" @click="helpOpen = ! helpOpen">help</span></h3>
+    <h3>Passo 2: Carregue a imagem base do boasorteOS <span class="subhead" @click="helpOpen = !helpOpen">ajuda</span></h3>
     <div class="info-panel" x-show="helpOpen">
-        <p>In this step, you'll download the goodluckOS base image zip archive, unzip it, and load the <span x-text="desiredGoodluckBaseImageFileName + '.img'"></span> file back into this tool.</p>
-        <p>You can download this file from <a href="https://github.com/CodeZombie/goodluckOS/releases">https://github.com/CodeZombie/goodluckOS/releases</a> or use the Download button below.</p>
-        <p>Be sure you download the correct version for your hardware. A33 builds are NOT compatible with A23 hardware and vice versa.</p>
+      <p>Selecione o arquivo <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> compilado do repositório <strong>boasorteOS</strong> (ou baixado das Releases).</p>
+      <p>Certifique-se de usar o SoC correto (<strong>A23</strong> ou <strong>A33</strong>) compatível com seu aparelho.</p>
     </div>
+
     <div class="row">
-        <a class="download button fullwidth" :href="latestImageUrl" x-text="'Download ' + desiredGoodluckBaseImageFileName + '_' + panelType + '.zip'"></a>
-        <select class="button secondary" x-model="panelType">
-            <option value="panel1" selected>Panel 1</option>
-            <option value="panel2">Panel 2</option>
-        </select>
+      <a class="download button fullwidth" :href="releaseUrl" target="_blank" x-text="'Releases boasorteOS (' + detectedSoc.toUpperCase() + ' / ' + panelType + ')'"></a>
+      <select class="button secondary" x-model="panelType" style="margin-bottom:0.5rem;">
+        <option value="panel1" selected>Panel 1</option>
+        <option value="panel2">Panel 2</option>
+      </select>
     </div>
-    <div class="fullwidth">
-        <svg class="svg-icon disabled" width="32" viewBox="0 0 32 32" xml:space="preserve">
-        <line style="fill:none;stroke:#fff;stroke-width:2;stroke-miterlimit:10;" x1="16" y1="32" x2="16" y2="0"/>
-        </svg>
+
+    <div x-data="dropzone" data-kind="base" @dragover.prevent="dragOver" @dragleave="dragLeave" @drop.prevent="drop">
+      <label class="drop" :class="cssClass">
+        <b x-text="'boasorteOS base (' + detectedSoc.toLowerCase() + '_' + panelType + '.img)'"></b>
+        <span x-text="label"></span>
+        <input type="file" @change="pick">
+      </label>
     </div>
-    <div class="fullwidth " style="color:#aaa">unzip</div>
-    <div class="fullwidth">
-        <svg class="svg-icon disabled" width="32" viewBox="0 0 32 32" xml:space="preserve">
-        <line style="fill:none;stroke:#fff;stroke-width:2;stroke-miterlimit:10;" x1="16" y1="31" x2="16" y2="0"/>
-        <polyline style="fill:none;stroke:#fff;stroke-width:2;stroke-miterlimit:10;" points="22,23.485 16,30.485 10,23.485 "/>
-        </svg>
-    </div>
-    <div class="row">
-        <div x-data="dropzone" data-kind="base" @dragover.prevent="dragOver" @dragleave="dragLeave" @drop.prevent="drop" style="flex:1; min-width:0">
-        <label class="drop" :class="cssClass">
-            <b x-text="desiredGoodluckBaseImageFileName + '.img'"></b>
-            <span x-text="label"></span>
-            <input type="file" @change="pick">
-        </label>
-        </div>
-    </div>
+
     <div class="log" x-show="!step2Logs.isEmpty">
       <template x-for="entry in step2Logs.lines">
         <div :class="entry.severity" x-text="entry.text"></div>
@@ -392,164 +240,86 @@
     </div>
   </div>
 
-
+  <!-- STEP 3 -->
   <div :class="{'active-step': step2Complete, 'disabled': !step2Complete}">
-  <h3>Step 3: Download</h3>
-  <a class="download button" :href="output?.url ?? '#'" :download="output?.name ?? 'none'" x-text="output?.label ?? 'Please complete previous steps'"></a>
+    <h3>Passo 3: Baixar imagem adaptada para boasorteOS</h3>
+    <a class="download button fullwidth" :href="output?.url ?? '#'" :download="output?.name ?? 'boasorteOS.img'" x-text="output?.label ?? 'Complete os passos anteriores'"></a>
   </div>
 </main>
 
 <script>
-
 const createLog = () => ({
   lines: [],
-  addLine(text, severity="") {
-    this.lines.push({text, severity})
-  },
-  clear() {
-    this.lines = [];
-  },
-  get isEmpty() {
-    return this.lines.length === 0;
-  }
+  addLine(text, severity = "") { this.lines.push({ text, severity }); },
+  clear() { this.lines = []; },
+  get isEmpty() { return this.lines.length === 0; }
 });
 
 const CONFIG = {
   SECTOR: 512,
-
-  // The stock SD card supplies sectors [1, STOCK_END_SECTOR). goodluck.img
-  // supplies sector 0 (MBR) and everything from STOCK_END_SECTOR onward,
-  // which is where android_boot.img starts.
-  STOCK_END_SECTOR: 172032,
-
-  // Where the baked-in script.bin lives on the stock card, and how much to look at.
+  STOCK_END_SECTOR: 172032,         // 84 MiB: fim do bootloader/script.bin, início do android_boot.img
+  HOME_OFFSET: 512 * 1024 * 1024,   // 512 MiB: início da partição 2 (HOME)
   SCRIPT_BIN_OFFSET: 20340736,
   SCRIPT_BIN_MAX_LENGTH: 131072,
-
-  GOODLUCK_BASE_IMAGE_URLS: {
-    "a33_panel1": "https://github.com/CodeZombie/goodluckOS/releases/download/0.1.0/goodluck_base_a33_panel1.zip",
-    "a23_panel1": "https://github.com/CodeZombie/goodluckOS/releases/download/0.1.0/goodluck_base_a23_panel1.zip",
-    "a33_panel2": "https://github.com/CodeZombie/goodluckOS/releases/download/0.1.0/goodluck_base_a33_panel2.zip",
-    "a23_panel2": "https://github.com/CodeZombie/goodluckOS/releases/download/0.1.0/goodluck_base_a23_panel2.zip"
-  },
-
   KNOWN_HASHES: {
-    "4bdfa6b7deacf59d821063accdd5bf7789c70d240dc695fffa3e16f2e83dba6c": {
-      name: "GA36-MB A33 Rhododendron",
-      soc: "A33",
-      supported: true
-    },
-    "f6b72e9705f528c42ca5bef7ee39fddfd9ddc5369d365c17324ca6d9f8770898": {
-      name: "GA36-MB A33 Gecko",
-      soc: "A33",
-      supported: true
-    },
-    "ad0b836c8b3cc6dd2b3b0d8c1817e2fdfe9ed48998a3bed758a73603f05f96e1": {
-      name: "GA36-MB A23 Esisla",
-      soc: "A23",
-      supported: true
-    },
-    "755aae75f7df87348a1427b94532e6a1ef758e3071fb5bf52f10a7f7032318e4": {
-      name: "GA36-MB A23 Underscore",
-      soc: "A23",
-      supported: true
-    },
-    "39a74a42c3d4f9d0599bf5f0db136a7f53bb6a072aa117eaae14e0f27872c798": {
-      name: "GA36-MB A23 Xeno",
-      soc: "A23",
-      supported: true
-    },
-    "7a48ce4c9f9d5bd724b18eda01efea9f28a994081ca423807dd08c0c09766e6e": {
-      name: "GA36-MB A23 Elgom",
-      soc: "A23",
-      supported: true
-    }
+    "4bdfa6b7deacf59d821063accdd5bf7789c70d240dc695fffa3e16f2e83dba6c": { name: "GA36-MB A33 Rhododendron", soc: "A33" },
+    "f6b72e9705f528c42ca5bef7ee39fddfd9ddc5369d365c17324ca6d9f8770898": { name: "GA36-MB A33 Gecko", soc: "A33" },
+    "ad0b836c8b3cc6dd2b3b0d8c1817e2fdfe9ed48998a3bed758a73603f05f96e1": { name: "GA36-MB A23 Esisla", soc: "A23" },
+    "755aae75f7df87348a1427b94532e6a1ef758e3071fb5bf52f10a7f7032318e4": { name: "GA36-MB A23 Underscore", soc: "A23" },
+    "39a74a42c3d4f9d0599bf5f0db136a7f53bb6a072aa117eaae14e0f27872c798": { name: "GA36-MB A23 Xeno", soc: "A23" },
+    "7a48ce4c9f9d5bd724b18eda01efea9f28a994081ca423807dd08c0c09766e6e": { name: "GA36-MB A23 Elgom", soc: "A23" }
   }
 };
 
-/* ==========================================================================
-   script.bin parsing (sunxi format)
-   ========================================================================== */
-const SCRIPT_BIN = {
-  HEADER_SIZE: 16,      // sections(4) + filesize(4) + version[2](8)
-  SECTION_STRUCT: 40,   // name[32] + length(4) + offset(4)
-  ENTRY_STRUCT: 40,     // name[32] + offset(4) + pattern(4)
-  SECTION_LIMIT: 0x100  // sanity limit taken from sunxi-tools
-};
-
-/** Walks the section/entry tables and returns the exact byte length of the script.bin content. */
 function computeScriptBinLength(buffer) {
   const view = new DataView(buffer);
   const size = buffer.byteLength;
-  const { HEADER_SIZE, SECTION_STRUCT, ENTRY_STRUCT, SECTION_LIMIT } = SCRIPT_BIN;
-
-  if (size < HEADER_SIZE) throw new Error("Region too short for a script.bin header");
-
-  const sections = view.getUint32(0, true); // little-endian
-  if (sections > SECTION_LIMIT) {
-    throw new Error(`Unreasonable section count (${sections}); this probably isn't script.bin`);
-  }
-
-  let maxEnd = HEADER_SIZE + sections * SECTION_STRUCT;
-  if (maxEnd > size) throw new Error("Section table runs past the end of the region");
-
+  if (size < 16) throw new Error("Região menor que o cabeçalho script.bin");
+  const sections = view.getUint32(0, true);
+  if (sections > 0x100) throw new Error(`Contagem de seções inválida (${sections})`);
+  let maxEnd = 16 + sections * 40;
+  if (maxEnd > size) throw new Error("Tabela de seções excede a região");
   for (let i = 0; i < sections; i++) {
-    const sectionOffset = HEADER_SIZE + i * SECTION_STRUCT;
-    const entryCount = view.getInt32(sectionOffset + 32, true);
-    const entryTableOffset = view.getInt32(sectionOffset + 36, true) * 4; // stored in 32-bit words
-
-    if (entryCount < 0 || entryTableOffset < 0) {
-      throw new Error(`Malformed section ${i}: negative length/offset`);
-    }
-    const entryTableEnd = entryTableOffset + entryCount * ENTRY_STRUCT;
-    if (entryTableEnd > size) throw new Error(`Section ${i}'s entry table runs past the region`);
-    maxEnd = Math.max(maxEnd, entryTableEnd);
-
-    for (let j = 0; j < entryCount; j++) {
-      const entryOffset = entryTableOffset + j * ENTRY_STRUCT;
-      const dataOffset = view.getInt32(entryOffset + 32, true) * 4;
-      const wordCount = view.getUint32(entryOffset + 36, true) & 0xffff;
-
-      if (dataOffset < 0) throw new Error(`Malformed entry ${i}.${j}: negative data offset`);
-      const dataEnd = dataOffset + wordCount * 4;
-      if (dataEnd > size) throw new Error(`Entry ${i}.${j}'s data runs past the region`);
-      maxEnd = Math.max(maxEnd, dataEnd);
+    const off = 16 + i * 40;
+    const count = view.getInt32(off + 32, true);
+    const tableOff = view.getInt32(off + 36, true) * 4;
+    if (count < 0 || tableOff < 0) throw new Error(`Seção ${i} inválida`);
+    const tableEnd = tableOff + count * 40;
+    if (tableEnd > size) throw new Error(`Tabela da seção ${i} excede a região`);
+    maxEnd = Math.max(maxEnd, tableEnd);
+    for (let j = 0; j < count; j++) {
+      const eOff = tableOff + j * 40;
+      const dOff = view.getInt32(eOff + 32, true) * 4;
+      const words = view.getUint32(eOff + 36, true) & 0xffff;
+      if (dOff < 0) throw new Error(`Entrada ${i}.${j} inválida`);
+      const dEnd = dOff + words * 4;
+      if (dEnd > size) throw new Error(`Dados ${i}.${j} excedem a região`);
+      maxEnd = Math.max(maxEnd, dEnd);
     }
   }
   return maxEnd;
 }
 
 async function sha256Hex(buffer) {
-  if (!(window.crypto && crypto.subtle)) {
-    throw new Error("This browser lacks crypto.subtle (needs HTTPS and a modern browser).");
-  }
   const digest = await crypto.subtle.digest("SHA-256", buffer);
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
 
 document.addEventListener("alpine:init", () => {
-
-  /* A single file drop target. Reports the chosen file upward via a "file-chosen" event. */
   Alpine.data("dropzone", () => ({
     kind: "",
     isOver: false,
     file: null,
-
     init() { this.kind = this.$el.dataset.kind; },
-
     get label() {
-      if (!this.file) return "Drop a file here, or click to choose";
+      if (!this.file) return "Arraste o arquivo aqui ou clique para selecionar";
       return `${this.file.name} (${(this.file.size / 1048576).toFixed(1)} MiB)`;
     },
-    get cssClass() {
-      return this.file ? "done" : (this.isOver ? "over" : "");
-    },
-
+    get cssClass() { return this.file ? "done" : (this.isOver ? "over" : ""); },
     dragOver() { this.isOver = true; },
     dragLeave() { this.isOver = false; },
-    drop(event) { this.isOver = false; this.accept(event.dataTransfer.files[0]); },
-    pick(event) { this.accept(event.target.files[0]); },
-
+    drop(e) { this.isOver = false; this.accept(e.dataTransfer.files[0]); },
+    pick(e) { this.accept(e.target.files[0]); },
     accept(file) {
       if (!file) return;
       this.file = file;
@@ -557,214 +327,163 @@ document.addEventListener("alpine:init", () => {
     }
   }));
 
-  /* The main page: verification state, and image assembly. */
-  Alpine.data("builder", () => ({
-    stockFile: null,
+  Alpine.data("adapter", () => ({
+    sourceFile: null,
     baseFile: null,
-
     step1Logs: createLog(),
     step2Logs: createLog(),
-    scriptBlob: null,   // extracted script.bin bytes
-    variant: null,      // matched entry from KNOWN_HASHES
+    scriptBlob: null,
+    variant: null,
+    isGoodluckImage: false,
+    preserveHome: true,
     step1Complete: false,
     step2Complete: false,
-    output: null,       // { url, name, label } once built
-    downloader: null,
-    allowUnsupportedVariant: false,
+    output: null,
     panelType: "panel1",
 
-    get latestImageUrl() {
-      if (!this.variant) {
-        return ""
-      }
-      console.log(this.variant.soc.toLowerCase() + '_' + this.panelType.toLowerCase())
-      return CONFIG.GOODLUCK_BASE_IMAGE_URLS[this.variant.soc.toLowerCase() + '_' + this.panelType.toLowerCase()];
-    },
-
-    get desiredGoodluckBaseImageFileName() {
-      if (!this.variant) {
-        return "goodluckOS_base_???"
-      }
-      return `goodluckOS_base_${this.variant.soc.toLowerCase()}`
-    },
-
-    /* ---- derived state ---- */
     get hasScriptBin() { return this.scriptBlob !== null; },
-    get canBuild() {
-      return this.stockFile !== null && this.baseFile !== null && this.step2Complete && this.step1Complete;
-    },
+    get hasHomePartition() { return this.isGoodluckImage && this.sourceFile && this.sourceFile.size > CONFIG.HOME_OFFSET; },
+    get detectedSoc() { return this.variant?.soc ?? "a33"; },
+    get releaseUrl() { return "https://github.com/gabs-1198/boasorteOS/releases"; },
 
-    /* ---- events ---- */
     async onFile(event) {
       const { kind, file } = event.detail;
-      if (kind === "stock") this.stockFile = file;
+      if (kind === "source") this.sourceFile = file;
       if (kind === "base") this.baseFile = file;
+      if (kind === "base" && !this.step1Complete) return;
 
-      if (kind === "base" && !this.step1Complete) { return; }
-
-      // Re-run all checks from scratch so the log always reflects current files.
       this.step1Logs.clear();
       this.step2Logs.clear();
       this.output = null;
       this.scriptBlob = null;
       this.variant = null;
-
-
+      this.isGoodluckImage = false;
       this.step1Complete = false;
       this.step2Complete = false;
 
       try {
-        if (this.stockFile) await this.checkStock(this.stockFile);
-      }  catch (error) {
-        this.step1Logs.addLine("ERROR: " + error.message, "bad");
+        if (this.sourceFile) await this.checkSource(this.sourceFile);
+      } catch (err) {
+        this.step1Logs.addLine("ERRO: " + err.message, "bad");
       }
 
       try {
-        if (this.baseFile) await this.checkBase(this.baseFile);
-      } catch (error) {
-        this.step2Logs.addLine("ERROR: " + error.message, "bad");
+        if (this.baseFile && this.step1Complete) await this.checkBase(this.baseFile);
+      } catch (err) {
+        this.step2Logs.addLine("ERRO: " + err.message, "bad");
       }
     },
 
-    async onDownloadBaseImageClicked() {
-      if (!this.downloader || !this.downloader.isDownloading) {
-        this.downloader = new ZipDownloader({
-          onChange: (s) => {
-            console.log(
-              `${s.status} | downloading=${s.isDownloading}`,
-              s.progress != null ? `${(s.progress * 100).toFixed(1)}%` : "?%",
-              `${(s.loadedBytes / 1e6).toFixed(2)} MB`,
-              `${(s.speedBytesPerSec / 1e6).toFixed(2)} MB/s`
-            );
-          },
-        });
-        const { name, bytes } = await this.downloader.run(this.latestImageUrl);
-      }
-
-    },
-
-    /* ---- verification ---- */
-    async checkStock(file) {
+    async checkSource(file) {
       const stockEnd = CONFIG.STOCK_END_SECTOR * CONFIG.SECTOR;
       if (file.size < stockEnd) {
-        this.step1Logs.addLine(`Stock dump is ${file.size} bytes; need at least ${stockEnd}.`, "bad");
+        this.step1Logs.addLine(`Arquivo muito pequeno (${file.size} bytes; mínimo ${stockEnd} bytes).`, "bad");
         return;
       }
 
-      const start = CONFIG.SCRIPT_BIN_OFFSET;
-      const region = await file.slice(start, start + CONFIG.SCRIPT_BIN_MAX_LENGTH).arrayBuffer();
-
-      let length;
-      try {
-        length = computeScriptBinLength(region);
-        this.step1Logs.addLine(`script.bin parsed: ${length} bytes`, "ok");
-      } catch (error) {
-        length = region.byteLength;
-        this.step1Logs.addLine(`script.bin parse failed (${error.message}); hashing raw region instead`, "bad");
+      // Verifica se já é uma imagem goodluckOS/boasorteOS (possui ANDROID! no setor 172032)
+      if (file.size >= stockEnd + 8) {
+        const hdr = await file.slice(stockEnd, stockEnd + 8).arrayBuffer();
+        if (new TextDecoder().decode(hdr) === "ANDROID!") {
+          this.isGoodluckImage = true;
+          this.step1Logs.addLine("Detectada imagem goodluckOS existente (ANDROID! no setor 172032).", "ok");
+        }
       }
 
-      const bytes = region.slice(0, length);
-      this.scriptBlob = new Blob([bytes], { type: "application/octet-stream" });
+      const region = await file.slice(CONFIG.SCRIPT_BIN_OFFSET, CONFIG.SCRIPT_BIN_OFFSET + CONFIG.SCRIPT_BIN_MAX_LENGTH).arrayBuffer();
+      let len = region.byteLength;
+      try {
+        len = computeScriptBinLength(region);
+        this.step1Logs.addLine(`script.bin válido (${len} bytes).`, "ok");
+      } catch (err) {
+        this.step1Logs.addLine(`Aviso ao ler script.bin: ${err.message}`, "bad");
+      }
 
+      const bytes = region.slice(0, len);
+      this.scriptBlob = new Blob([bytes], { type: "application/octet-stream" });
       const hash = await sha256Hex(bytes);
       this.step1Logs.addLine("script.bin SHA-256: " + hash);
 
       const match = CONFIG.KNOWN_HASHES[hash];
       if (match) {
         this.variant = match;
-        if (match.supported) {
-          this.step1Complete = true;
-          this.step1Logs.addLine("Approved variant: " + match.name, "ok");
-          this.step1Logs.addLine("Variant SoC: " + match.soc, "ok");
-        } else {
-          if (this.allowUnsupportedVariant) {
-            this.step1Complete = true;
-          }
-          this.step1Logs.addLine("Unsupported variant: " + match.name, "bad");
-          this.step1Logs.addLine("Variant SoC: " + match.soc, "bad");
-          this.step1Logs.addLine("Your device is recognized, but not yet supported by goodluckOS.", "bad");
-          this.step1Logs.addLine("If you're feeling up to it, I'm looking to buy or loan A23-based GA36-MB devices from people like you! Send me an email or open an issue on github and we'll set something up.", "ok");
-        }
+        this.step1Complete = true;
+        this.step1Logs.addLine(`Hardware identificado: ${match.name} (SoC ${match.soc})`, "ok");
+      } else if (this.isGoodluckImage) {
+        this.step1Complete = true;
+        this.step1Logs.addLine("Imagem goodluckOS reconhecida; pronto para adaptar para boasorteOS.", "ok");
       } else {
-        this.step1Logs.addLine("------------------------", "bad");
-        this.step1Logs.addLine("Unknown Hardware Variant", "bad");
-        this.step1Logs.addLine("------------------------", "bad");
-        this.step1Logs.addLine("Please save a copy of your script.bin file and submit it to us for review here:", "bad");
-        this.step1Logs.addLine("https://github.com/CodeZombie/goodluckOS/issues", "link");
-        this.step1Logs.addLine("If we determine that goodluckOS is safe to use with your device, we'll add support in this tool and notify you when it's ready.", "bad");
+        this.step1Logs.addLine("Variante desconhecida. Se tiver certeza do bootloader, clique em 'Prosseguir mesmo assim'.", "bad");
       }
+    },
+
+    proceedAnyway() {
+      this.step1Complete = true;
+      this.step1Logs.addLine("Modo manual ativado para imagem de origem.", "ok");
     },
 
     async checkBase(file) {
       const kernelOffset = CONFIG.STOCK_END_SECTOR * CONFIG.SECTOR;
       if (file.size <= kernelOffset) {
-        this.step2Logs.addLine(`ERROR: Provided file is too small to be a valid goodluckOS base image.`, "bad");
+        this.step2Logs.addLine("ERRO: Arquivo base muito pequeno.", "bad");
         return;
       }
-      const header = await file.slice(kernelOffset, kernelOffset + 8).arrayBuffer();
-      const magic = new TextDecoder().decode(header);
-      if (magic !== "ANDROID!") {
-        this.step2Logs.addLine(`ERROR: The provided file is not a goodluckOS base image because no ANDROID! boot image header was found at sector ${CONFIG.STOCK_END_SECTOR}.`, "bad");
+      const hdr = await file.slice(kernelOffset, kernelOffset + 8).arrayBuffer();
+      if (new TextDecoder().decode(hdr) !== "ANDROID!") {
+        this.step2Logs.addLine(`ERRO: Cabeçalho ANDROID! não encontrado no setor ${CONFIG.STOCK_END_SECTOR}.`, "bad");
         return;
       }
       this.step2Complete = true;
-      this.step2Logs.addLine(`${file.name} OK (${(file.size / 1048576).toFixed(0)} MiB, boot image header found)`, "ok");
-
+      this.step2Logs.addLine(`${file.name} OK (${(file.size / 1048576).toFixed(0)} MiB).`, "ok");
       this.build();
     },
 
-    /* ---- actions ---- */
-    downloadScriptBin() {
-      this.saveBlob(this.scriptBlob, "script.bin");
-    },
-
-    proceedWithUnsupportedVariant() {
-      this.allowUnsupportedVariant = true;
-      this.onFile({detail: {kind: "stock", file: this.stockFile}});
-    },
-
-    build() {
-      const { SECTOR, STOCK_END_SECTOR } = CONFIG;
-      const stockEnd = STOCK_END_SECTOR * SECTOR;
-
-      let startSector = SECTOR;
-      this.step2Logs.addLine(`[Build] Building image...`, "");
-
-
-      // Layout: [goodluck sector 0][stock sectors 1..N-1][goodluck from sector N onward]
-      const image = new Blob([
-        this.baseFile.slice(0, startSector),
-        this.stockFile.slice(startSector, stockEnd),
-        this.baseFile.slice(stockEnd)
-      ], { type: "application/octet-stream" });
-
-      if (image.size !== this.baseFile.size) {
-        this.step2Logs.addLine(`[Build] Size mismatch (${image.size} vs ${this.baseFile.size}); aborting.`, "bad");
-        return;
-      }
-
-      const suffix = this.variant ? this.variant.name.replace(/[^A-Za-z0-9]+/g, "-") : "unverified";
-      const name = `goodluckOS-${suffix}.img`;
-      this.output = {
-        url: URL.createObjectURL(image),
-        name,
-        label: `Download ${name} (${(image.size / 1048576).toFixed(0)} MiB)`
-      };
-      this.step3Complete = true;
-      this.step2Logs.addLine("[Build] Image successfully built.", "ok");
-    },
-
-    rebuild() {
+    rebuildIfReady() {
       if (this.step2Complete) {
         this.step2Logs.clear();
         this.build();
       }
     },
 
-    saveBlob(blob, filename) {
+    build() {
+      const { SECTOR, STOCK_END_SECTOR, HOME_OFFSET } = CONFIG;
+      const stockEnd = STOCK_END_SECTOR * SECTOR;
+      const keepHome = this.hasHomePartition && this.preserveHome;
+
+      let parts;
+      if (keepHome && this.baseFile.size >= HOME_OFFSET) {
+        // Preserva MBR + bootloader/script.bin da imagem goodluckOS, atualiza kernel+rootfs do boasorteOS, e mantém HOME do usuário
+        parts = [
+          this.sourceFile.slice(0, stockEnd),
+          this.baseFile.slice(stockEnd, HOME_OFFSET),
+          this.sourceFile.slice(HOME_OFFSET)
+        ];
+        this.step2Logs.addLine("[Build] Modo: Atualização preservando partição HOME (ROMs e saves).", "ok");
+      } else {
+        // Imagem limpa: MBR da base + bootloader/script.bin da origem + kernel/rootfs/HOME da base
+        parts = [
+          this.baseFile.slice(0, SECTOR),
+          this.sourceFile.slice(SECTOR, stockEnd),
+          this.baseFile.slice(stockEnd)
+        ];
+        this.step2Logs.addLine("[Build] Modo: Imagem completa boasorteOS.", "ok");
+      }
+
+      const image = new Blob(parts, { type: "application/octet-stream" });
+      const suffix = this.variant ? this.variant.name.replace(/[^A-Za-z0-9]+/g, "-") : "custom";
+      const name = `boasorteOS-${suffix}.img`;
+      this.output = {
+        url: URL.createObjectURL(image),
+        name,
+        label: `Baixar ${name} (${(image.size / 1048576).toFixed(0)} MiB)`
+      };
+      this.step2Logs.addLine(`[Build] Concluído: ${name}`, "ok");
+    },
+
+    downloadScriptBin() {
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
+      link.href = URL.createObjectURL(this.scriptBlob);
+      link.download = "script.bin";
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     }
