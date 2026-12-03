@@ -213,12 +213,12 @@
   <div :class="{'active-step': !step2Complete && step1Complete, 'disabled': !step1Complete}" x-data="{helpOpen: false}">
     <h3>Passo 2: Carregue a imagem base do boasorteOS <span class="subhead" @click="helpOpen = !helpOpen">ajuda</span></h3>
     <div class="info-panel" x-show="helpOpen">
-      <p>Selecione o arquivo <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> compilado do repositório <strong>boasorteOS</strong> (ou baixado das Releases).</p>
+      <p>Selecione o arquivo <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> gerado pelo build do <strong>boasorteOS</strong> (em <code>image/out/</code>) ou baixado das Releases.</p>
       <p>Certifique-se de usar o SoC correto (<strong>A23</strong> ou <strong>A33</strong>) compatível com seu aparelho.</p>
     </div>
 
     <div class="row">
-      <a class="download button fullwidth" :href="releaseUrl" target="_blank" x-text="'Releases boasorteOS (' + detectedSoc.toUpperCase() + ' / ' + panelType + ')'"></a>
+      <a class="download button fullwidth" :href="releaseUrl" target="_blank" x-text="'Ver Releases boasorteOS (' + detectedSoc.toUpperCase() + ' / ' + panelType + ')'"></a>
       <select class="button secondary" x-model="panelType" style="margin-bottom:0.5rem;">
         <option value="panel1" selected>Panel 1</option>
         <option value="panel2">Panel 2</option>
@@ -336,6 +336,7 @@ document.addEventListener("alpine:init", () => {
     variant: null,
     isGoodluckImage: false,
     preserveHome: true,
+    manualOverride: false,
     step1Complete: false,
     step2Complete: false,
     output: null,
@@ -346,31 +347,42 @@ document.addEventListener("alpine:init", () => {
     get detectedSoc() { return this.variant?.soc ?? "a33"; },
     get releaseUrl() { return "https://github.com/gabs-1198/boasorteOS/releases"; },
 
+    clearOutput() {
+      if (this.output?.url) URL.revokeObjectURL(this.output.url);
+      this.output = null;
+      this.step2Complete = false;
+    },
+
     async onFile(event) {
       const { kind, file } = event.detail;
-      if (kind === "source") this.sourceFile = file;
-      if (kind === "base") this.baseFile = file;
-      if (kind === "base" && !this.step1Complete) return;
+      if (kind === "source") {
+        this.sourceFile = file;
+        this.manualOverride = false;
+        this.step1Logs.clear();
+        this.step2Logs.clear();
+        this.clearOutput();
+        this.scriptBlob = null;
+        this.variant = null;
+        this.isGoodluckImage = false;
+        this.step1Complete = false;
 
-      this.step1Logs.clear();
-      this.step2Logs.clear();
-      this.output = null;
-      this.scriptBlob = null;
-      this.variant = null;
-      this.isGoodluckImage = false;
-      this.step1Complete = false;
-      this.step2Complete = false;
-
-      try {
-        if (this.sourceFile) await this.checkSource(this.sourceFile);
-      } catch (err) {
-        this.step1Logs.addLine("ERRO: " + err.message, "bad");
+        try {
+          await this.checkSource(this.sourceFile);
+        } catch (err) {
+          this.step1Logs.addLine("ERRO: " + err.message, "bad");
+        }
+      } else if (kind === "base") {
+        this.baseFile = file;
       }
 
-      try {
-        if (this.baseFile && this.step1Complete) await this.checkBase(this.baseFile);
-      } catch (err) {
-        this.step2Logs.addLine("ERRO: " + err.message, "bad");
+      if (this.baseFile && this.step1Complete) {
+        this.step2Logs.clear();
+        this.clearOutput();
+        try {
+          await this.checkBase(this.baseFile);
+        } catch (err) {
+          this.step2Logs.addLine("ERRO: " + err.message, "bad");
+        }
       }
     },
 
@@ -417,9 +429,15 @@ document.addEventListener("alpine:init", () => {
       }
     },
 
-    proceedAnyway() {
+    async proceedAnyway() {
+      this.manualOverride = true;
       this.step1Complete = true;
       this.step1Logs.addLine("Modo manual ativado para imagem de origem.", "ok");
+      if (this.baseFile) {
+        this.step2Logs.clear();
+        this.clearOutput();
+        await this.checkBase(this.baseFile);
+      }
     },
 
     async checkBase(file) {
@@ -440,6 +458,8 @@ document.addEventListener("alpine:init", () => {
 
     rebuildIfReady() {
       if (this.step2Complete) {
+        if (this.output?.url) URL.revokeObjectURL(this.output.url);
+        this.output = null;
         this.step2Logs.clear();
         this.build();
       }
