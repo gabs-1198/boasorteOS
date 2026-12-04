@@ -21,6 +21,7 @@ struct Language {
     std::string code;
     std::string continue_text;
     std::string back_text;
+    std::string select_language_text;
 };
 
 struct HeadphoneWarning {
@@ -32,16 +33,16 @@ struct HeadphoneWarning {
 };
 
 const std::array<Language, 10> languages = {{
-    {u8"汉语", u8"zh", u8"继续", u8"返回"},
-    {u8"Español", u8"es", u8"Continuar", u8"Atrás"},
-    {u8"English", u8"en", u8"Continue", u8"Back"},
-    {u8"Français", u8"fr", u8"Continuer", u8"Retour"},
-    {u8"Português", u8"pt", u8"Continuar", u8"Voltar"},
-    {u8"Русский", u8"ru", u8"Продолжить", u8"Назад"},
-    {u8"Bahasa Indonesia", u8"id", u8"Lanjutkan", u8"Kembali"},
-    {u8"Deutsch", u8"de", u8"Weiter", u8"Zurück"},
-    {u8"日本語", u8"ja", u8"次へ", u8"戻る"},
-    {u8"Kiswahili", u8"sw", u8"Endelea", u8"Rudi"}
+    {u8"汉语", u8"zh", u8"继续", u8"返回", u8"选择您的语言"},
+    {u8"Español", u8"es", u8"Continuar", u8"Atrás", u8"Selecciona tu idioma"},
+    {u8"English", u8"en", u8"Continue", u8"Back", u8"Select your language"},
+    {u8"Français", u8"fr", u8"Continuer", u8"Retour", u8"Sélectionnez votre langue"},
+    {u8"Português", u8"pt", u8"Continuar", u8"Voltar", u8"Selecione o seu idioma"},
+    {u8"Русский", u8"ru", u8"Продолжить", u8"Назад", u8"Выберите язык"},
+    {u8"Bahasa Indonesia", u8"id", u8"Lanjutkan", u8"Kembali", u8"Pilih bahasa Anda"},
+    {u8"Deutsch", u8"de", u8"Weiter", u8"Zurück", u8"Sprache auswählen"},
+    {u8"日本語", u8"ja", u8"次へ", u8"戻る", u8"言語を選択してください"},
+    {u8"Kiswahili", u8"sw", u8"Endelea", u8"Rudi", u8"Chagua lugha yako"}
 }};
 
 const std::array<HeadphoneWarning, 10> headphone_warning_text = {{
@@ -250,7 +251,7 @@ int main(int argc, char* argv[]) {
             }
         }
         else if (state == AppState::SetLanguage) {
-            drawIconHeader(translate_icon_id, u8"Select your language");
+            drawIconHeader(translate_icon_id, languages[selected_index].select_language_text.c_str());
 
             ImGui::Dummy(ImVec2(0.0f, 64.0f));
 
@@ -292,6 +293,8 @@ int main(int argc, char* argv[]) {
             }
             ImGui::SameLine();
             if (ImGui::Button(headphone_warning_text[selected_index].i_accept.c_str(), ImVec2(-FLT_MIN, buttonHeight))) {
+                std::string cmd = "/usr/local/bin/language.sh set " + languages[selected_index].code;
+                std::system(cmd.c_str());
                 running = false;
             }
         }

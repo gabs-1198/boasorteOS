@@ -7,7 +7,60 @@
 #include <string>
 #include <array>
 #include <cstdio>
+#include <fstream>
 #include <sys/wait.h>
+
+struct PromptStrings {
+    const char* code;
+    const char* cancel;
+    const char* accept;
+    const char* close;
+    const char* cmd_failed;
+    const char* no_output;
+    const char* msg_reboot;
+    const char* msg_poweroff;
+};
+
+static const std::array<PromptStrings, 10> kPromptStrings = {{
+    {"zh", u8"取消", u8"确认", u8"关闭", u8"命令执行失败 (退出码: %d)", u8"无输出。",
+     u8"确定要重启设备吗？", u8"确定要关闭设备吗？"},
+    {"es", u8"Cancelar", u8"Aceptar", u8"Cerrar", u8"Error en el comando (Código: %d)", u8"Sin salida.",
+     u8"¿Seguro que quieres reiniciar el dispositivo?", u8"¿Seguro que quieres apagar el dispositivo?"},
+    {"en", u8"Cancel", u8"Accept", u8"Close", u8"Command Failed (Exit Code: %d)", u8"No output returned.",
+     u8"Are you sure you want to reboot the device?", u8"Are you sure you want to power off the device?"},
+    {"fr", u8"Annuler", u8"Accepter", u8"Fermer", u8"Échec de la commande (Code : %d)", u8"Aucune sortie.",
+     u8"Voulez-vous vraiment redémarrer l'appareil ?", u8"Voulez-vous vraiment éteindre l'appareil ?"},
+    {"pt", u8"Cancelar", u8"Aceitar", u8"Fechar", u8"Falha no comando (Código: %d)", u8"Nenhuma saída retornada.",
+     u8"Tem certeza que deseja reiniciar o dispositivo?", u8"Tem certeza que deseja desligar o dispositivo?"},
+    {"ru", u8"Отмена", u8"Принять", u8"Закрыть", u8"Ошибка команды (код: %d)", u8"Нет вывода.",
+     u8"Вы уверены, что хотите перезагрузить устройство?", u8"Вы уверены, что хотите выключить устройство?"},
+    {"id", u8"Batal", u8"Terima", u8"Tutup", u8"Perintah gagal (Kode keluar: %d)", u8"Tidak ada keluaran.",
+     u8"Apakah Anda yakin ingin memulai ulang perangkat?", u8"Apakah Anda yakin ingin mematikan perangkat?"},
+    {"de", u8"Abbrechen", u8"Akzeptieren", u8"Schließen", u8"Befehl fehlgeschlagen (Code: %d)", u8"Keine Ausgabe.",
+     u8"Möchten Sie das Gerät wirklich neu starten?", u8"Möchten Sie das Gerät wirklich ausschalten?"},
+    {"ja", u8"キャンセル", u8"同意する", u8"閉じる", u8"コマンド失敗 (終了コード: %d)", u8"出力はありません。",
+     u8"デバイスを再起動してもよろしいですか？", u8"デバイスの電源を切ってもよろしいですか？"},
+    {"sw", u8"Ghairi", u8"Kubali", u8"Funga", u8"Amri imeshindwa (Msimbo: %d)", u8"Hakuna matokeo.",
+     u8"Una uhakika unataka kuanzisha upya kifaa?", u8"Una uhakika unataka kuzima kifaa?"}
+}};
+
+static const PromptStrings& get_prompt_strings() {
+    std::ifstream file("/etc/player-flags/language");
+    std::string code;
+    if (file.is_open() && (file >> code)) {
+        for (size_t i = 0; i < kPromptStrings.size(); ++i) {
+            if (code == kPromptStrings[i].code) return kPromptStrings[i];
+        }
+    }
+    return kPromptStrings[2]; // "en"
+}
+
+static const char* translate_message(const char* msg, const PromptStrings& tr) {
+    std::string m(msg);
+    if (m == "Are you sure you want to reboot the device?") return tr.msg_reboot;
+    if (m == "Are you sure you want to power off the device?") return tr.msg_poweroff;
+    return msg;
+}
 
 // Helper to execute a command, capture its stdout/stderr, and return the exit code
 std::string ExecuteCommand(const char* cmd, int& out_exit_code) {
@@ -69,10 +122,27 @@ int main(int argc, char* argv[]) {
 
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 
+    {
+        const char* baseFont = "/usr/share/fonts/NotoSans.ttf";
+        const char* cjkFont  = "/usr/share/fonts/NotoSansSC.ttf";
+        std::ifstream fBase(baseFont);
+        if (fBase.good()) {
+            ImFontConfig baseCfg;
+            io.Fonts->AddFontFromFileTTF(baseFont, 20.0f, &baseCfg);
+            std::ifstream fCjk(cjkFont);
+            if (fCjk.good()) {
+                ImFontConfig mergeCfg;
+                mergeCfg.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(cjkFont, 20.0f, &mergeCfg);
+            }
+            ImGui::GetStyle().FontScaleMain = 1.0f;
+        } else {
+            ImGui::GetStyle().FontScaleMain = 1.65f;
+        }
+    }
+
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
-
-    ImGui::GetStyle().FontScaleMain = 1.65;
 
     SDL_GameController* controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
@@ -81,6 +151,9 @@ int main(int argc, char* argv[]) {
             if (controller) break;
         }
     }
+
+    const PromptStrings& tr = get_prompt_strings();
+    const char* display_message = translate_message(message, tr);
 
     AppState state = AppState::Prompt;
     std::string errorOutput = "";
@@ -113,9 +186,17 @@ int main(int argc, char* argv[]) {
         ImVec2 windowSize = ImGui::GetWindowSize();
 
         if (state == AppState::Prompt) {
-            ImVec2 textSize = ImGui::CalcTextSize(message);
-            ImGui::SetCursorPos(ImVec2((windowSize.x - textSize.x) * 0.5f, windowSize.y * 0.4f));
-            ImGui::Text("%s", message);
+            ImVec2 textSize = ImGui::CalcTextSize(display_message);
+            float maxTextW = windowSize.x - 40.0f;
+            if (textSize.x <= maxTextW) {
+                ImGui::SetCursorPos(ImVec2((windowSize.x - textSize.x) * 0.5f, windowSize.y * 0.4f));
+                ImGui::Text("%s", display_message);
+            } else {
+                ImGui::SetCursorPos(ImVec2(20.0f, windowSize.y * 0.35f));
+                ImGui::PushTextWrapPos(windowSize.x - 20.0f);
+                ImGui::TextWrapped("%s", display_message);
+                ImGui::PopTextWrapPos();
+            }
 
             float buttonWidth = 140.0f;
             float buttonHeight = 50.0f;
@@ -128,13 +209,13 @@ int main(int argc, char* argv[]) {
                 ImGui::SetKeyboardFocusHere();
             }
 
-            if (ImGui::Button("Cancel", ImVec2(buttonWidth, buttonHeight))) {
+            if (ImGui::Button(tr.cancel, ImVec2(buttonWidth, buttonHeight))) {
                 running = false;
             }
 
             ImGui::SameLine(0.0f, spacing);
 
-            if (ImGui::Button("Accept", ImVec2(buttonWidth, buttonHeight))) {
+            if (ImGui::Button(tr.accept, ImVec2(buttonWidth, buttonHeight))) {
                 errorOutput = ExecuteCommand(command, exitCode);
 
                 if (exitCode != 0) {
@@ -148,13 +229,13 @@ int main(int argc, char* argv[]) {
             float buttonWidth = 140.0f;
             float buttonHeight = 50.0f;
 
-            ImGui::Text("Command Failed (Exit Code: %d)", exitCode);
+            ImGui::Text(tr.cmd_failed, exitCode);
             ImGui::Separator();
 
             // Create a scrollable child region for the error text in case it's long
             ImGui::BeginChild("ErrorTextRegion", ImVec2(0, windowSize.y - buttonHeight - 60.0f), true);
             if (errorOutput.empty()) {
-                ImGui::TextWrapped("No output returned.");
+                ImGui::TextWrapped("%s", tr.no_output);
             } else {
                 ImGui::TextWrapped("%s", errorOutput.c_str());
             }
@@ -166,7 +247,7 @@ int main(int argc, char* argv[]) {
                 ImGui::SetKeyboardFocusHere();
             }
 
-            if (ImGui::Button("Close", ImVec2(buttonWidth, buttonHeight))) {
+            if (ImGui::Button(tr.close, ImVec2(buttonWidth, buttonHeight))) {
                 running = false;
             }
         }

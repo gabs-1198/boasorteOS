@@ -3,3 +3,4 @@
 /etc/init.d/S01system-update             f      755   0      0        -       -       -       -     -
 /etc/init.d/S25external-cards            f      755   0      0        -       -       -       -     -
 /usr/local/bin/external-card.sh          f      755   0      0        -       -       -       -     -
+/usr/local/bin/language.sh               f      755   0      0        -       -       -       -     -

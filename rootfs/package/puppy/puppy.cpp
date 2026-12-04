@@ -19,6 +19,9 @@
 namespace fs = std::filesystem;
 
 static const char* kFontFile      = "/usr/share/fonts/Inter_24pt-Medium.ttf";
+static const char* kNotoFontFile  = "/usr/share/fonts/NotoSans.ttf";
+static const char* kCjkFontFile   = "/usr/share/fonts/NotoSansSC.ttf";
+static const char* kLangFile      = "/etc/player-flags/language";
 static const char* kAppsFiles[]   = {"/usr/share/puppy/apps.puppy", "/home/player/apps.puppy"};
 static const char* kPuppyFiles[]   = {"/home/player/.local/share/applications"};
 //static const char* kLaunchFile    = "/dev/shm/launch";
@@ -28,36 +31,40 @@ static const char* kAutoStartFile = "/home/player/autolaunch";
 constexpr int kScreenW              = 640;
 constexpr int kScreenH              = 480;
 
-constexpr int kCellWidth            = 192;
-constexpr int kCellHeight           = 128;
-constexpr int kGap                  = 32;
+constexpr int kTopBarH              = 46;
+constexpr int kBottomBarH           = 78;
+
+constexpr int kCellWidth            = 184;
+constexpr int kCellHeight           = 122;
+constexpr int kGap                  = 16;
 constexpr int kPitchX               = kCellWidth  + kGap;
 constexpr int kPitchY               = kCellHeight + kGap;
 
-// Screen position of the currently selected entry.
-constexpr int kSelX                 = 64;
-constexpr int kSelY                 = 164;
+// Screen position of the currently selected entry (3x2 grid fits cleanly).
+constexpr int kSelX                 = 28;
+constexpr int kSelY                 = kTopBarH + 18;
 
-constexpr int kHeaderTextYMargin    = 9;
 constexpr int kTextMargin           = 16;
 constexpr int kBorder               = 3;
 
 constexpr Uint32 kIdleCheckMs       = 60000;
-constexpr Uint32 kRepeatDelayMs     = 350;  // holding a direction repeats it after this...
-constexpr Uint32 kRepeatRateMs      = 60;   // ...and then this often
+constexpr Uint32 kRepeatDelayMs     = 240;  // snappy hold-to-repeat
+constexpr Uint32 kRepeatRateMs      = 45;
 constexpr Uint32 kInputPollMs       = 10;   // see waitEvent()
-constexpr int kStickPress           = 16000; // left stick counts as a direction past about half travel...
-constexpr int kStickRelease         = 8000;  // ...and lets go below about a quarter (axes span +-32767)
-constexpr size_t kMaxCachedIcons    = 64;
+constexpr int kStickPress           = 16000;
+constexpr int kStickRelease         = 8000;
+constexpr size_t kMaxCachedIcons    = 48;   // ~1.5 MB VRAM cap for R36S
 constexpr size_t kMaxCachedTexts    = 128;
 constexpr int kPageJump             = 5;
 
-constexpr SDL_Color kWhite  {255, 255, 255, 255};
-constexpr SDL_Color kGrey   {170, 170, 170, 255};
-constexpr SDL_Color kBlack  {0, 0, 0, 255};
-constexpr SDL_Color kYellow {255, 205, 60, 255};
-constexpr SDL_Color kTile   {40, 40, 44, 255};
-constexpr SDL_Color kClear  {24, 24, 28, 255};
+constexpr SDL_Color kWhite   {245, 246, 250, 255}; // #F5F6FA
+constexpr SDL_Color kGrey    {168, 173, 186, 255}; // #A8ADBA
+constexpr SDL_Color kBlack   {15,  16,  20,  255}; // #0F1014
+constexpr SDL_Color kYellow  {255, 205, 60,  255}; // #FFCD3C
+constexpr SDL_Color kGreen   {76,  217, 115, 255}; // #4CD973
+constexpr SDL_Color kTile    {42,  44,  54,  255}; // #2A2C36
+constexpr SDL_Color kSurface {35,  37,  45,  255}; // #23252D
+constexpr SDL_Color kClear   {22,  23,  28,  255}; // #16171C
 
 // String helper functions
 static std::string trim(const std::string& s) {
@@ -75,6 +82,90 @@ static std::string upper(std::string s) {
 static std::string lower(std::string s) {
     for (auto& c : s) c = (char)std::tolower((unsigned char)c);
     return s;
+}
+
+static std::string readSavedLanguage() {
+    std::ifstream in(kLangFile);
+    std::string code;
+    if (in && (in >> code)) {
+        code = lower(trim(code));
+        if (code == "zh" || code == "es" || code == "en" || code == "fr" || code == "pt" ||
+            code == "ru" || code == "id" || code == "de" || code == "ja" || code == "sw") {
+            return code;
+        }
+    }
+    return "en";
+}
+
+static const char* fontForLanguage(const std::string& lang) {
+    std::error_code ec;
+    if ((lang == "zh" || lang == "ja") && fs::exists(kCjkFontFile, ec)) return kCjkFontFile;
+    if (lang == "ru" && fs::exists(kNotoFontFile, ec)) return kNotoFontFile;
+    if (fs::exists(kFontFile, ec)) return kFontFile;
+    if (fs::exists(kNotoFontFile, ec)) return kNotoFontFile;
+    return kFontFile;
+}
+
+static std::string translateBuiltIn(const std::string& lang, const std::string& text) {
+    if (lang == "en" || text.empty()) return text;
+
+    // Map of English built-in UI/apps.puppy strings -> {zh, es, fr, pt, ru, id, de, ja, sw}
+    struct TrRow {
+        const char* en;
+        const char* tr[9]; // 0:zh, 1:es, 2:fr, 3:pt, 4:ru, 5:id, 6:de, 7:ja, 8:sw
+    };
+    static const TrRow table[] = {
+        {"autolaunch", {u8"自动启动", u8"autoinicio", u8"démarrage auto", u8"autoinício", u8"автозапуск", u8"otomatis", u8"Autostart", u8"自動起動", u8"anzisha kiotomatiki"}},
+        {"Applications", {u8"应用程序", u8"Aplicaciones", u8"Applications", u8"Aplicativos", u8"Приложения", u8"Aplikasi", u8"Anwendungen", u8"アプリ", u8"Programu"}},
+        {"System", {u8"系统", u8"Sistema", u8"Système", u8"Sistema", u8"Система", u8"Sistem", u8"System", u8"システム", u8"Mfumo"}},
+        {"Terminal", {u8"终端", u8"Terminal", u8"Terminal", u8"Terminal", u8"Терминал", u8"Terminal", u8"Terminal", u8"ターミナル", u8"Kituo"}},
+        {"Emulators/Frontends", {u8"模拟器/前端", u8"Emuladores/Interfaces", u8"Émulateurs/Interfaces", u8"Emuladores/Interfaces", u8"Эмуляторы/Оболочки", u8"Emulator/Antarmuka", u8"Emulatoren/Frontends", u8"エミュレータ", u8"Viigaji"}},
+        {"Games", {u8"游戏", u8"Juegos", u8"Jeux", u8"Jogos", u8"Игры", u8"Permainan", u8"Spiele", u8"ゲーム", u8"Michezo"}},
+        {"Reboot", {u8"重启", u8"Reiniciar", u8"Redémarrer", u8"Reiniciar", u8"Перезагрузка", u8"Mulai Ulang", u8"Neustart", u8"再起動", u8"Washa Upya"}},
+        {"Reboot the device", {u8"重启设备", u8"Reiniciar el dispositivo", u8"Redémarrer l'appareil", u8"Reiniciar o dispositivo", u8"Перезагрузить устройство", u8"Mulai ulang perangkat", u8"Gerät neu starten", u8"デバイスを再起動", u8"Washa upya kifaa"}},
+        {"Power Off", {u8"关机", u8"Apagar", u8"Éteindre", u8"Desligar", u8"Выключить", u8"Matikan", u8"Ausschalten", u8"電源オフ", u8"Zima"}},
+        {"Power off the device", {u8"关闭设备电源", u8"Apagar el dispositivo", u8"Éteindre l'appareil", u8"Desligar o dispositivo", u8"Выключить устройство", u8"Matikan perangkat", u8"Gerät ausschalten", u8"デバイスの電源を切る", u8"Zima kifaa"}},
+        {"Eject TF-2", {u8"弹出 TF-2", u8"Expulsar TF-2", u8"Éjecter TF-2", u8"Ejetar TF-2", u8"Извлечь TF-2", u8"Keluarkan TF-2", u8"TF-2 auswerfen", u8"TF-2 を取り出す", u8"Toa TF-2"}},
+        {"Eject the microSD card in the TF-2 slot.", {u8"弹出 TF-2 插槽中的 microSD 卡。", u8"Expulsar la tarjeta microSD de la ranura TF-2.", u8"Éjecter la carte microSD dans l'emplacement TF-2.", u8"Ejetar o cartão microSD do slot TF-2.", u8"Извлечь карту microSD из слота TF-2.", u8"Keluarkan kartu microSD di slot TF-2.", u8"microSD-Karte aus TF-2 auswerfen.", u8"TF-2 スロットの microSD カードを取り出します。", u8"Toa kadi ya microSD kwenye nafasi ya TF-2."}},
+        {"System Settings", {u8"系统设置", u8"Ajustes del Sistema", u8"Paramètres Système", u8"Configurações do Sistema", u8"Настройки системы", u8"Pengaturan Sistem", u8"Systemeinstellungen", u8"システム設定", u8"Mipangilio ya Mfumo"}},
+        {"Modify your system's settings", {u8"修改系统设置", u8"Modificar los ajustes del sistema", u8"Modifier les paramètres du système", u8"Modificar as configurações do sistema", u8"Изменить настройки системы", u8"Ubah pengaturan sistem", u8"Systemeinstellungen ändern", u8"システム設定を変更", u8"Badilisha mipangilio ya mfumo"}},
+        {"Resize Home", {u8"调整 Home 大小", u8"Redimensionar Home", u8"Redimensionner Home", u8"Redimensionar Home", u8"Размер Home", u8"Ubah Ukuran Home", u8"Home vergrößern", u8"Home を拡張", u8"Panua Home"}},
+        {"Resize your HOME partition", {u8"调整 HOME 分区大小", u8"Redimensionar tu partición HOME", u8"Redimensionner votre partition HOME", u8"Redimensionar a partição HOME", u8"Изменить размер раздела HOME", u8"Ubah ukuran partisi HOME", u8"HOME-Partition vergrößern", u8"HOME パーティションのサイズ変更", u8"Panua sehemu ya HOME"}},
+        {"User Guide", {u8"用户指南", u8"Guía de Usuario", u8"Guide d'utilisation", u8"Guia do Usuário", u8"Руководство", u8"Panduan Pengguna", u8"Benutzerhandbuch", u8"ユーザーガイド", u8"Mwongozo"}},
+        {"Learn how to use goodluckOS", {u8"了解如何使用 goodluckOS", u8"Aprende a usar goodluckOS", u8"Apprenez à utiliser goodluckOS", u8"Aprenda a usar o goodluckOS", u8"Узнайте, как пользоваться goodluckOS", u8"Pelajari cara menggunakan goodluckOS", u8"Lernen Sie goodluckOS kennen", u8"goodluckOS の使い方を学ぶ", u8"Jifunze jinsi ya kutumia goodluckOS"}},
+        {"Credits", {u8"制作人员", u8"Créditos", u8"Crédits", u8"Créditos", u8"Авторы", u8"Kredit", u8"Mitwirkende", u8"クレジット", u8"Shukrani"}},
+        {"Learn about the people who made goodluckOS", {u8"了解制作 goodluckOS 的团队", u8"Conoce a quienes crearon goodluckOS", u8"Découvrez les créateurs de goodluckOS", u8"Conheça quem criou o goodluckOS", u8"Узнайте о создателях goodluckOS", u8"Kenali pembuat goodluckOS", u8"Erfahren Sie mehr über die Macher von goodluckOS", u8"goodluckOS の制作者について", u8"Jua waliotengeneza goodluckOS"}},
+        {"Last App Log", {u8"上次应用日志", u8"Registro Última App", u8"Journal Dernière App", u8"Log do Último App", u8"Лог последнего ПО", u8"Log Aplikasi Terakhir", u8"Letztes App-Protokoll", u8"前回のアプリログ", u8"Kumbukumbu ya Mwisho"}},
+        {"View the console logs of the last app", {u8"查看上一个应用的控制台日志", u8"Ver los registros de la última aplicación", u8"Voir les journaux de la dernière application", u8"Ver os logs do último aplicativo", u8"Посмотреть логи последнего приложения", u8"Lihat log konsol aplikasi terakhir", u8"Konsolenprotokoll der letzten App anzeigen", u8"前回のアプリのログを表示", u8"Tazama kumbukumbu za programu iliyopita"}},
+        {"Process Viewer", {u8"进程查看器", u8"Visor de Procesos", u8"Moniteur de Processus", u8"Visualizador de Processos", u8"Диспетчер задач", u8"Penampil Proses", u8"Prozessanzeige", u8"プロセスビューア", u8"Mtazamaji wa Michakato"}},
+        {"View the running processes with Top", {u8"使用 Top 查看运行中的进程", u8"Ver los procesos en ejecución con Top", u8"Voir les processus en cours avec Top", u8"Ver os processos em execução com Top", u8"Просмотр запущенных процессов в Top", u8"Lihat proses yang berjalan dengan Top", u8"Laufende Prozesse mit Top anzeigen", u8"Top で実行中のプロセスを表示", u8"Tazama michakato inayoendelea na Top"}},
+        {"AlsaMixer", {u8"AlsaMixer 混音器", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer", u8"AlsaMixer"}},
+        {"View and Modify your sound settings", {u8"查看并修改音频设置", u8"Ver y modificar tus ajustes de sonido", u8"Voir et modifier vos paramètres audio", u8"Ver e modificar configurações de som", u8"Просмотр и настройка звука", u8"Lihat dan ubah pengaturan suara", u8"Toneinstellungen anzeigen und ändern", u8"サウンド設定を表示・変更", u8"Tazama na ubadilishe sauti"}},
+        {"Dmesg", {u8"Dmesg 内核日志", u8"Dmesg", u8"Dmesg", u8"Dmesg", u8"Dmesg", u8"Dmesg", u8"Dmesg", u8"Dmesg", u8"Dmesg"}},
+        {"View kernel logs", {u8"查看内核日志", u8"Ver registros del kernel", u8"Voir les journaux du noyau", u8"Ver logs do kernel", u8"Просмотр логов ядра", u8"Lihat log kernel", u8"Kernel-Protokolle anzeigen", u8"カーネルログを表示", u8"Tazama kumbukumbu za kiini"}},
+        {"Lsblk", {u8"Lsblk 存储卷", u8"Lsblk", u8"Lsblk", u8"Lsblk", u8"Lsblk", u8"Lsblk", u8"Lsblk", u8"Lsblk", u8"Lsblk"}},
+        {"View connected storage volumes", {u8"查看已连接的存储卷", u8"Ver volúmenes de almacenamiento conectados", u8"Voir les volumes de stockage connectés", u8"Ver volumes de armazenamento conectados", u8"Просмотр подключенных накопителей", u8"Lihat volume penyimpanan terhubung", u8"Verbundene Speichergeräte anzeigen", u8"接続されたストレージを表示", u8"Tazama hifadhi zilizounganishwa"}},
+        {"A frontend for emulators, game engines and media players", {u8"模拟器、游戏引擎和媒体播放器的前端", u8"Una interfaz para emuladores, motores y reproductores", u8"Une interface pour émulateurs, moteurs et lecteurs", u8"Interface para emuladores, motores de jogo e mídia", u8"Оболочка для эмуляторов, движков и плееров", u8"Antarmuka untuk emulator, mesin gim, dan pemutar media", u8"Frontend für Emulatoren, Engines und Mediaplayer", u8"エミュレータやゲームエンジンのフロントエンド", u8"Kiolesura cha viigaji na vicheza media"}},
+        {"It's Doom.", {u8"这就是毁灭战士 (Doom)。", u8"Es Doom.", u8"C'est Doom.", u8"É Doom.", u8"Это Doom.", u8"Ini Doom.", u8"Es ist Doom.", u8"Doom です。", u8"Ni Doom."}},
+        {"[A] Open  [L/R] ±5  [X] Category  [Y] Auto  [SELECT] Settings", {u8"[A] 打开  [L/R] ±5  [X] 分类  [Y] 自动  [SELECT] 设置", u8"[A] Abrir  [L/R] ±5  [X] Cat.  [Y] Auto  [SELECT] Ajustes", u8"[A] Ouvrir  [L/R] ±5  [X] Cat.  [Y] Auto  [SELECT] Config", u8"[A] Abrir  [L/R] ±5  [X] Cat.  [Y] Auto  [SELECT] Config", u8"[A] Открыть  [L/R] ±5  [X] Кат.  [Y] Авто  [SELECT] Настр.", u8"[A] Buka  [L/R] ±5  [X] Kat.  [Y] Auto  [SELECT] Setelan", u8"[A] Öffnen  [L/R] ±5  [X] Kat.  [Y] Auto  [SELECT] Setup", u8"[A] 開く  [L/R] ±5  [X] カテゴリ  [Y] 自動  [SELECT] 設定", u8"[A] Fungua  [L/R] ±5  [X] Kategoria  [Y] Auto  [SELECT] Mipangilio"}}
+    };
+
+    int idx = -1;
+    if (lang == "zh") idx = 0;
+    else if (lang == "es") idx = 1;
+    else if (lang == "fr") idx = 2;
+    else if (lang == "pt") idx = 3;
+    else if (lang == "ru") idx = 4;
+    else if (lang == "id") idx = 5;
+    else if (lang == "de") idx = 6;
+    else if (lang == "ja") idx = 7;
+    else if (lang == "sw") idx = 8;
+    if (idx < 0) return text;
+
+    for (const auto& row : table) {
+        if (text == row.en) return row.tr[idx];
+    }
+    return text;
 }
 
 // Converts semicolon-separated-list to an vector:
@@ -306,11 +397,14 @@ struct Entry {
     std::string category;
     std::string name;
     std::string description;
+    std::string displayCategory;
+    std::string displayName;
+    std::string displayDescription;
     bool terminal;
     std::string command;
     std::string iconPath;
 
-    void render(SDL_Renderer* r, IconCache& icons, TextCache& texts, TTF_Font* badgeFont, int x, int y, bool selected, bool autostart) const {
+    void render(SDL_Renderer* r, IconCache& icons, TextCache& texts, TTF_Font* badgeFont, int x, int y, bool selected, bool autostart, const std::string& autostartLabel) const {
         SDL_Rect cell{x, y, kCellWidth, kCellHeight};
         SDL_SetRenderDrawColor(r, kTile.r, kTile.g, kTile.b, kTile.a);
         SDL_RenderFillRect(r, &cell);
@@ -338,7 +432,7 @@ struct Entry {
         }
 
         if (autostart && badgeFont) {
-            static const std::string label = "autolaunch";
+            const std::string& label = autostartLabel;
             const int padX = 6, padY = 2;
             int tw = textWidth(badgeFont, label);
             int th = TTF_FontHeight(badgeFont);
@@ -352,6 +446,7 @@ struct Entry {
 
 struct Category {
     std::string name;
+    std::string displayName;
     std::vector<Entry> entries;
     int col = 0;
 };
@@ -398,6 +493,7 @@ struct Model {
 
 struct Archive {
     std::string name, description, command, defaultIcon;
+    std::string displayName, displayDescription;
     std::vector<std::string> dirs, exts, iconDirs;
 };
 
@@ -423,39 +519,51 @@ static void upsert(std::vector<Record>& records, const Record& rec) {
     records.push_back(rec);
 }
 
-static void parseAppsFile(const std::string& path, std::vector<Record>& records) {
+static void parseAppsFile(const std::string& path, std::vector<Record>& records, const std::string& lang) {
     std::ifstream in(path);
     if (!in) return;
 
     std::string section;
     std::map<std::string, std::string> kv;
+    const std::string langSuffix = "[" + upper(lang) + "]";
 
     auto get = [&](const char* key) {
         auto it = kv.find(key);
         return it == kv.end() ? std::string() : it->second;
     };
 
+    auto getLocalized = [&](const char* key, const std::string& fallback) {
+        auto it = kv.find(std::string(key) + langSuffix);
+        if (it != kv.end() && !it->second.empty()) return it->second;
+        return translateBuiltIn(lang, fallback);
+    };
+
     auto flush = [&]() {
         if (section == "ENTRY") {
             Record rec;
-            rec.entry.category    = get("CATEGORY").empty() ? "Applications" : get("CATEGORY");
-            rec.entry.name        = get("NAME");
-            rec.entry.description = get("DESCRIPTION");
-            rec.entry.terminal    = !get("TERMINAL").empty();
-            rec.entry.command     = get("COMMAND");
-            rec.entry.iconPath    = get("ICON");
+            rec.entry.category           = get("CATEGORY").empty() ? "Applications" : get("CATEGORY");
+            rec.entry.name               = get("NAME");
+            rec.entry.description        = get("DESCRIPTION");
+            rec.entry.displayCategory    = getLocalized("CATEGORY", rec.entry.category);
+            rec.entry.displayName        = getLocalized("NAME", rec.entry.name);
+            rec.entry.displayDescription = getLocalized("DESCRIPTION", rec.entry.description);
+            rec.entry.terminal           = !get("TERMINAL").empty();
+            rec.entry.command            = get("COMMAND");
+            rec.entry.iconPath           = get("ICON");
             if (!rec.entry.name.empty() && !rec.entry.command.empty()) upsert(records, rec);
         } else if (section == "ARCHIVE") {
             Record rec;
             rec.isArchive = true;
             Archive& a = rec.archive;
-            a.name        = get("NAME");
-            a.description = get("DESCRIPTION");
-            a.command     = get("COMMAND");
-            a.defaultIcon = get("DEFAULT_ICON");
-            a.dirs        = splitList(get("ENTRY_DIRECTORIES"));
-            a.exts        = splitList(get("ENTRY_EXTENSIONS"));
-            a.iconDirs    = splitList(get("ENTRY_ICONS_DIRECTORIES"));
+            a.name               = get("NAME");
+            a.description        = get("DESCRIPTION");
+            a.displayName        = getLocalized("NAME", a.name);
+            a.displayDescription = getLocalized("DESCRIPTION", a.description);
+            a.command            = get("COMMAND");
+            a.defaultIcon        = get("DEFAULT_ICON");
+            a.dirs               = splitList(get("ENTRY_DIRECTORIES"));
+            a.exts               = splitList(get("ENTRY_EXTENSIONS"));
+            a.iconDirs           = splitList(get("ENTRY_ICONS_DIRECTORIES"));
             if (!a.name.empty() && !a.dirs.empty()) upsert(records, rec);
         }
         kv.clear();
@@ -550,12 +658,15 @@ static std::vector<Entry> expandArchive(const Archive& a) {
             if (!exts.empty() && std::find(exts.begin(), exts.end(), ext) == exts.end()) continue;
 
             Entry e;
-            e.category    = a.name;
-            e.name        = p.stem().string();
-            e.description = a.description;
-            e.command     = buildArchiveCommand(a.command, p.string());
-            e.terminal    = false;
-            e.iconPath    = findArchiveIcon(a, e.name);
+            e.category           = a.name;
+            e.name               = p.stem().string();
+            e.description        = a.description;
+            e.displayCategory    = a.displayName;
+            e.displayName        = e.name;
+            e.displayDescription = a.displayDescription;
+            e.command            = buildArchiveCommand(a.command, p.string());
+            e.terminal           = false;
+            e.iconPath           = findArchiveIcon(a, e.name);
             out.push_back(std::move(e));
         }
     }
@@ -575,12 +686,12 @@ static void addToCategory(std::vector<Category>& cats, const Entry& e) {
         c.entries.push_back(e);
         return;
     }
-    cats.push_back({e.category, {e}});
+    cats.push_back({e.category, e.displayCategory, {e}});
 }
 
-static std::vector<Category> loadCatalog() {
+static std::vector<Category> loadCatalog(const std::string& lang) {
     std::vector<Record> records;
-    for (const char* path : kAppsFiles) parseAppsFile(path, records);
+    for (const char* path : kAppsFiles) parseAppsFile(path, records, lang);
 
     //parse individual .puppy files in ~/.local/share/applications
     for (const auto& path : kPuppyFiles) {
@@ -588,7 +699,7 @@ static std::vector<Category> loadCatalog() {
         if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) continue;
         for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
             if (it->path().extension() == ".puppy") {
-                parseAppsFile(it->path().string(), records);
+                parseAppsFile(it->path().string(), records, lang);
             }
         }
     }
@@ -704,7 +815,7 @@ static BatteryInfo readBattery() {
 
 class Ui {
 public:
-    Ui() {
+    explicit Ui(const std::string& lang) : lang_(lang), autostartLabel_(translateBuiltIn(lang, "autolaunch")) {
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
@@ -724,12 +835,13 @@ public:
         SDL_RenderSetLogicalSize(renderer, kScreenW, kScreenH);
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-        uiFont    = TTF_OpenFont(kFontFile, 22);
-        titleFont = TTF_OpenFont(kFontFile, 34);
-        descFont  = TTF_OpenFont(kFontFile, 20);
-        badgeFont = TTF_OpenFont(kFontFile, 14);
+        const char* fontPath = fontForLanguage(lang_);
+        uiFont    = TTF_OpenFont(fontPath, 22);
+        titleFont = TTF_OpenFont(fontPath, 34);
+        descFont  = TTF_OpenFont(fontPath, 20);
+        badgeFont = TTF_OpenFont(fontPath, 14);
         if (!uiFont || !titleFont || !descFont || !badgeFont)
-            std::cerr << "Warning: could not load font " << kFontFile << "\n";
+            std::cerr << "Warning: could not load font " << fontPath << "\n";
 
         overlay = IMG_LoadTexture(renderer, "/usr/share/puppy/assets/overlay.png");
         if (overlay) SDL_SetTextureBlendMode(overlay, SDL_BLENDMODE_BLEND);
@@ -769,7 +881,7 @@ public:
                 int x = kSelX + (c - rowCol) * kPitchX;
                 if (x >= kScreenW || x + kCellWidth <= 0) continue;
                 entries[c].render(renderer, *icons, *texts, badgeFont, x, y,
-                                  r == m.row && c == rowCol, m.isAutoStart(r, c));
+                                  r == m.row && c == rowCol, m.isAutoStart(r, c), autostartLabel_);
             }
         }
 
@@ -779,6 +891,8 @@ public:
     }
 
 private:
+    std::string lang_;
+    std::string autostartLabel_;
     bool sdlUp = false, ok_ = false;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
@@ -800,7 +914,7 @@ private:
 
         if (!m.categories.empty()) {
             const Category& cat = m.categories[m.row];
-            std::string header = cat.name;
+            std::string header = cat.displayName;
             if (!cat.entries.empty()) {
                 header += " (" + std::to_string(cat.col + 1) + "/" + std::to_string(cat.entries.size()) + ")";
             }
@@ -812,13 +926,13 @@ private:
 
         const int bottom = kScreenH - kTextMargin;
         int descH = 0;
-        if (descFont && !e->description.empty()) {
-            descH = texts->height(descFont, e->description, kGrey, maxW - 142);
-            texts->draw(descFont, e->description, kTextMargin, bottom - descH, kGrey, 0, maxW - 142);
+        if (descFont && !e->displayDescription.empty()) {
+            descH = texts->height(descFont, e->displayDescription, kGrey, maxW - 142);
+            texts->draw(descFont, e->displayDescription, kTextMargin, bottom - descH, kGrey, 0, maxW - 142);
         }
         if (titleFont) {
             int titleH = TTF_FontHeight(titleFont);
-            texts->draw(titleFont, e->name, kTextMargin, bottom - descH - titleH, kWhite, maxW - 142);
+            texts->draw(titleFont, e->displayName, kTextMargin, bottom - descH - titleH, kWhite, maxW - 142);
         }
     }
 };
@@ -880,8 +994,10 @@ static Action actionFromStick(int x, int y, Action current) {
 int main() {
     std::signal(SIGUSR1, onSigUsr1);
 
+    std::string lang = readSavedLanguage();
+
     Model model;
-    model.categories = loadCatalog();
+    model.categories = loadCatalog(lang);
     if (model.categories.empty()) {
         std::cerr << "No entries found in apps.puppy files!\n";
         return 1;
@@ -893,7 +1009,7 @@ int main() {
         if (readAutoStartId(cat, name)) model.find(cat, name, model.autoRow, model.autoCol);
     }
 
-    Ui ui;
+    Ui ui(lang);
     if (!ui.ok()) return 1;
 
     SDL_GameController* pad = nullptr;
@@ -933,7 +1049,8 @@ int main() {
                     curCat = e->category;
                     curName = e->name;
                 }
-                auto newCats = loadCatalog();
+                lang = readSavedLanguage();
+                auto newCats = loadCatalog(lang);
                 if (!newCats.empty()) {
                     model.categories = std::move(newCats);
                     model.row = 0;

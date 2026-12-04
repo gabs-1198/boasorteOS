@@ -15,6 +15,151 @@
 #include <ifaddrs.h>
 #include <cstdlib>
 #include <string>
+#include <array>
+
+struct SettingsStrings {
+    const char* code;
+    const char* display_name;
+    const char* title;
+    const char* sec_language;
+    const char* lbl_language;
+    const char* sec_display;
+    const char* lbl_brightness;
+    const char* sec_audio;
+    const char* lbl_volume;
+    const char* lbl_mute;
+    const char* lbl_speaker;
+    const char* lbl_headphones;
+    const char* sec_usb;
+    const char* lbl_mtp;
+    const char* lbl_network;
+    const char* lbl_internet_share;
+    const char* lbl_internet_ip;
+    const char* sec_sysinfo;
+    const char* lbl_cpu_ram;
+    const char* lbl_not_mounted;
+    const char* lbl_gb_free;
+    const char* btn_exit;
+};
+
+static const std::array<SettingsStrings, 10> kStrings = {{
+    {
+        "zh", u8"汉语",
+        u8"boasorteOS - 系统设置",
+        u8"语言", u8"系统语言",
+        u8"显示", u8"亮度",
+        u8"音频设置", u8"主音量", u8"全局静音", u8"扬声器", u8"耳机",
+        u8"USB", u8"文件传输 (MTP)", u8"网络", u8"网络: 请共享电脑的网络连接", u8"网络: %s",
+        u8"系统信息", u8"CPU 温度: %s   |   内存: %s", u8"未挂载", u8"%.2f / %.2f GB 可用",
+        u8"退出应用"
+    },
+    {
+        "es", u8"Español",
+        u8"boasorteOS - Ajustes del Sistema",
+        u8"Idioma", u8"Idioma del sistema",
+        u8"Pantalla", u8"Brillo",
+        u8"Ajustes de Audio", u8"Volumen Principal", u8"Silencio Global", u8"Altavoz", u8"Auriculares",
+        u8"USB", u8"Archivos (MTP)", u8"Red", u8"Internet: comparte la conexión del PC", u8"Internet: %s",
+        u8"Información del Sistema", u8"Temp CPU: %s   |   RAM: %s", u8"No montado", u8"%.2f / %.2f GB libres",
+        u8"Salir"
+    },
+    {
+        "en", u8"English",
+        u8"boasorteOS - System Settings",
+        u8"Language", u8"System Language",
+        u8"Display", u8"Brightness",
+        u8"Audio Settings", u8"Master Volume", u8"Global Mute", u8"Speaker", u8"Headphones",
+        u8"USB", u8"Files (MTP)", u8"Network", u8"Internet: share the PC's connection", u8"Internet: %s",
+        u8"System Info", u8"CPU Temp: %s   |   RAM: %s", u8"Not mounted", u8"%.2f / %.2f GB free",
+        u8"Exit Application"
+    },
+    {
+        "fr", u8"Français",
+        u8"boasorteOS - Paramètres Système",
+        u8"Langue", u8"Langue du système",
+        u8"Affichage", u8"Luminosité",
+        u8"Paramètres Audio", u8"Volume Principal", u8"Muet Global", u8"Haut-parleur", u8"Écouteurs",
+        u8"USB", u8"Fichiers (MTP)", u8"Réseau", u8"Internet : partagez la connexion du PC", u8"Internet : %s",
+        u8"Infos Système", u8"Temp CPU : %s   |   RAM : %s", u8"Non monté", u8"%.2f / %.2f Go libres",
+        u8"Quitter"
+    },
+    {
+        "pt", u8"Português",
+        u8"boasorteOS - Configurações do Sistema",
+        u8"Idioma", u8"Idioma do Sistema",
+        u8"Tela", u8"Brilho",
+        u8"Configurações de Áudio", u8"Volume Principal", u8"Mudo Global", u8"Alto-falante", u8"Fones de Ouvido",
+        u8"USB", u8"Arquivos (MTP)", u8"Rede", u8"Internet: compartilhe a conexão do PC", u8"Internet: %s",
+        u8"Informações do Sistema", u8"Temp CPU: %s   |   RAM: %s", u8"Não montado", u8"%.2f / %.2f GB livres",
+        u8"Sair"
+    },
+    {
+        "ru", u8"Русский",
+        u8"boasorteOS - Настройки системы",
+        u8"Язык", u8"Язык системы",
+        u8"Экран", u8"Яркость",
+        u8"Настройки звука", u8"Общая громкость", u8"Без звука", u8"Динамик", u8"Наушники",
+        u8"USB", u8"Файлы (MTP)", u8"Сеть", u8"Интернет: раздайте сеть с ПК", u8"Интернет: %s",
+        u8"О системе", u8"Темп. CPU: %s   |   ОЗУ: %s", u8"Не смонтировано", u8"%.2f / %.2f ГБ свободно",
+        u8"Выход"
+    },
+    {
+        "id", u8"Bahasa Indonesia",
+        u8"boasorteOS - Pengaturan Sistem",
+        u8"Bahasa", u8"Bahasa Sistem",
+        u8"Tampilan", u8"Kecerahan",
+        u8"Pengaturan Audio", u8"Volume Utama", u8"Bisukan Semua", u8"Speaker", u8"Headphone",
+        u8"USB", u8"Berkas (MTP)", u8"Jaringan", u8"Internet: bagikan koneksi PC", u8"Internet: %s",
+        u8"Info Sistem", u8"Suhu CPU: %s   |   RAM: %s", u8"Tidak terpasang", u8"%.2f / %.2f GB bebas",
+        u8"Keluar"
+    },
+    {
+        "de", u8"Deutsch",
+        u8"boasorteOS - Systemeinstellungen",
+        u8"Sprache", u8"Systemsprache",
+        u8"Anzeige", u8"Helligkeit",
+        u8"Audioeinstellungen", u8"Gesamtlautstärke", u8"Stummschalten", u8"Lautsprecher", u8"Kopfhörer",
+        u8"USB", u8"Dateien (MTP)", u8"Netzwerk", u8"Internet: PC-Verbindung teilen", u8"Internet: %s",
+        u8"Systeminfo", u8"CPU-Temp: %s   |   RAM: %s", u8"Nicht eingehängt", u8"%.2f / %.2f GB frei",
+        u8"Beenden"
+    },
+    {
+        "ja", u8"日本語",
+        u8"boasorteOS - システム設定",
+        u8"言語", u8"システム言語",
+        u8"ディスプレイ", u8"明るさ",
+        u8"オーディオ設定", u8"マスター音量", u8"全体ミュート", u8"スピーカー", u8"ヘッドホン",
+        u8"USB", u8"ファイル (MTP)", u8"ネットワーク", u8"インターネット: PCの接続を共有", u8"インターネット: %s",
+        u8"システム情報", u8"CPU温度: %s   |   RAM: %s", u8"未マウント", u8"%.2f / %.2f GB 空き",
+        u8"終了"
+    },
+    {
+        "sw", u8"Kiswahili",
+        u8"boasorteOS - Mipangilio ya Mfumo",
+        u8"Lugha", u8"Lugha ya Mfumo",
+        u8"Onyesho", u8"Mwangaza",
+        u8"Mipangilio ya Sauti", u8"Sauti Kuu", u8"Nyamazisha", u8"Spika", u8"Vipokea Sauti",
+        u8"USB", u8"Faili (MTP)", u8"Mtandao", u8"Intaneti: shiriki muunganisho wa PC", u8"Intaneti: %s",
+        u8"Taarifa za Mfumo", u8"Joto la CPU: %s   |   RAM: %s", u8"Haijapachikwa", u8"%.2f / %.2f GB wazi",
+        u8"Toka"
+    }
+}};
+
+int get_saved_language_index() {
+    std::ifstream file("/etc/player-flags/language");
+    std::string code;
+    if (file.is_open() && (file >> code)) {
+        for (size_t i = 0; i < kStrings.size(); ++i) {
+            if (code == kStrings[i].code) return static_cast<int>(i);
+        }
+    }
+    return 2; // "en"
+}
+
+void set_saved_language(const char* code) {
+    std::string cmd = std::string("/usr/local/bin/language.sh set ") + code;
+    std::system(cmd.c_str());
+}
 
 const char* ALSA_MIXER_NAME = "Headphone";
 const char* ALSA_CARD = "GA36mbAudio";
@@ -79,13 +224,13 @@ std::string get_ram_usage_str() {
     return buf;
 }
 
-std::string get_storage_free_str(const char* path) {
+std::string get_storage_free_str(const char* path, const SettingsStrings& s) {
     struct statvfs vfs;
-    if (statvfs(path, &vfs) != 0) return "Not mounted";
+    if (statvfs(path, &vfs) != 0) return s.lbl_not_mounted;
     double free_gb = (double)vfs.f_bavail * vfs.f_frsize / (1024.0 * 1024.0 * 1024.0);
     double total_gb = (double)vfs.f_blocks * vfs.f_frsize / (1024.0 * 1024.0 * 1024.0);
     char buf[64];
-    snprintf(buf, sizeof(buf), "%.2f / %.2f GB free", free_gb, total_gb);
+    snprintf(buf, sizeof(buf), s.lbl_gb_free, free_gb, total_gb);
     return buf;
 }
 
@@ -232,10 +377,28 @@ int main(int argc, char* argv[]) {
 
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 
+    {
+        const char* baseFont = "/usr/share/fonts/NotoSans.ttf";
+        const char* cjkFont  = "/usr/share/fonts/NotoSansSC.ttf";
+        std::ifstream fBase(baseFont);
+        if (fBase.good()) {
+            ImFontConfig baseCfg;
+            io.Fonts->AddFontFromFileTTF(baseFont, 20.0f, &baseCfg);
+            std::ifstream fCjk(cjkFont);
+            if (fCjk.good()) {
+                ImFontConfig mergeCfg;
+                mergeCfg.MergeMode = true;
+                io.Fonts->AddFontFromFileTTF(cjkFont, 20.0f, &mergeCfg);
+            }
+            ImGui::GetStyle().FontScaleMain = 1.0f;
+        } else {
+            ImGui::GetStyle().FontScaleMain = 1.65f;
+        }
+    }
+
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
 
-    ImGui::GetStyle().FontScaleMain = 1.65;
     ImGuiStyle& style = ImGui::GetStyle();
     style.WindowRounding = 0.0f;
     style.FrameRounding = 6.0f;
@@ -261,6 +424,7 @@ int main(int argc, char* argv[]) {
     }
 
     // Settings Values
+    int lang_idx = get_saved_language_index();
     bool usb_network = get_usb_network();
     int max_brightness = get_max_brightness();
     int display_brightness = get_brightness();
@@ -293,18 +457,35 @@ int main(int argc, char* argv[]) {
                                         ImGuiWindowFlags_NoMove |
                                         ImGuiWindowFlags_NoSavedSettings;
 
+        const SettingsStrings& tr = kStrings[lang_idx];
+
         ImGui::Begin("Settings", nullptr, window_flags);
-        ImGui::Text("boasorteOS - System Settings");
+        ImGui::Text("%s", tr.title);
         ImGui::Separator();
         ImGui::Spacing();
 
-        section_headear("Display");
-        if (ImGui::SliderInt("Brightness", &display_brightness, 1, max_brightness)) {
+        section_headear(tr.sec_language);
+        if (ImGui::BeginCombo(tr.lbl_language, tr.display_name)) {
+            for (int i = 0; i < static_cast<int>(kStrings.size()); ++i) {
+                const bool is_selected = (lang_idx == i);
+                if (ImGui::Selectable(kStrings[i].display_name, is_selected)) {
+                    lang_idx = i;
+                    set_saved_language(kStrings[i].code);
+                }
+                if (is_selected) {
+                    ImGui::SetItemDefaultFocus();
+                }
+            }
+            ImGui::EndCombo();
+        }
+
+        section_headear(tr.sec_display);
+        if (ImGui::SliderInt(tr.lbl_brightness, &display_brightness, 1, max_brightness)) {
             set_brightness(display_brightness);
         }
 
-        section_headear("Audio Settings");
-        if (ImGui::SliderInt("Master Volume", &current_volume, 0, 100)) {
+        section_headear(tr.sec_audio);
+        if (ImGui::SliderInt(tr.lbl_volume, &current_volume, 0, 100)) {
             set_alsa_volume(current_volume);
 
             if (current_mute && current_volume > 0) {
@@ -313,27 +494,27 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        if (ImGui::Checkbox("Global Mute", &current_mute)) {
+        if (ImGui::Checkbox(tr.lbl_mute, &current_mute)) {
             set_alsa_mute(current_mute);
         }
         ImGui::SameLine();
-        if (ImGui::RadioButton("Speaker", !audio_headphones) && audio_headphones) {
+        if (ImGui::RadioButton(tr.lbl_speaker, !audio_headphones) && audio_headphones) {
             audio_headphones = false;
             set_audio_headphones(false);
         }
         ImGui::SameLine();
-        if (ImGui::RadioButton("Headphones", audio_headphones) && !audio_headphones) {
+        if (ImGui::RadioButton(tr.lbl_headphones, audio_headphones) && !audio_headphones) {
             audio_headphones = true;
             set_audio_headphones(true);
         }
 
-        section_headear("USB");
-        if (ImGui::RadioButton("Files (MTP)", !usb_network) && usb_network) {
+        section_headear(tr.sec_usb);
+        if (ImGui::RadioButton(tr.lbl_mtp, !usb_network) && usb_network) {
             usb_network = false;
             set_usb_network(false);
         }
         ImGui::SameLine();
-        if (ImGui::RadioButton("Network", usb_network) && !usb_network) {
+        if (ImGui::RadioButton(tr.lbl_network, usb_network) && !usb_network) {
             usb_network = true;
             set_usb_network(true);
         }
@@ -341,19 +522,19 @@ int main(int argc, char* argv[]) {
             ImGui::Text("SSH: root@192.168.36.1");
             std::string address = get_usb_address();
             if (address.empty()) {
-                ImGui::Text("Internet: share the PC's connection");
+                ImGui::Text("%s", tr.lbl_internet_share);
             } else {
-                ImGui::Text("Internet: %s", address.c_str());
+                ImGui::Text(tr.lbl_internet_ip, address.c_str());
             }
         }
 
-        section_headear("System Info");
-        ImGui::Text("CPU Temp: %s   |   RAM: %s", get_cpu_temp_str().c_str(), get_ram_usage_str().c_str());
-        ImGui::Text("HOME: %s", get_storage_free_str("/home/player").c_str());
-        ImGui::Text("TF-2: %s", get_storage_free_str("/media/external").c_str());
+        section_headear(tr.sec_sysinfo);
+        ImGui::Text(tr.lbl_cpu_ram, get_cpu_temp_str().c_str(), get_ram_usage_str().c_str());
+        ImGui::Text("HOME: %s", get_storage_free_str("/home/player", tr).c_str());
+        ImGui::Text("TF-2: %s", get_storage_free_str("/media/external", tr).c_str());
 
         ImGui::Spacing();
-        if (ImGui::Button("Exit Application")) {
+        if (ImGui::Button(tr.btn_exit)) {
             running = false;
         }
 
