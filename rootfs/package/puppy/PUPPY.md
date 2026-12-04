@@ -6,12 +6,15 @@ O Puppy trabalha em conjunto com o `appd` para garantir que nunca consuma recurs
 ---
 
 ## Recursos
-- Escrito em C++ usando SDL2 para renderização leve e inicialização instantânea.
-- Fecha completamente ao abrir jogos/aplicativos para liberar memória e processamento.
-- Navegação direcional moderna e familiar entre categorias e blocos de aplicativos.
-- Expande automaticamente diretórios de ROMs em itens selecionáveis com base nas extensões e cores Libretro configurados.
-- Permite definir facilmente qualquer aplicativo ou jogo para iniciar automaticamente no boot (Autostart).
-- Cache de texturas de texto (`TextCache`), salto rápido de 5 em 5 itens (`L`/`R`), contador de itens e indicador de bateria.
+- Escrito em C++ usando SDL2 para renderização leve, inicialização instantânea e baixo consumo de VRAM.
+- Fecha completamente via `appctl` ao abrir jogos/aplicativos para liberar 100% de RAM e CPU.
+- **Arquitetura Handheld em 2 Níveis** (inspirada em OnionOS, GarlicOS e muOS):
+  - **5 Abas Principais**: **Favoritos**, **Recentes**, **Consoles**, **Apps** e **Sistema** (com subpasta **Ferramentas** para diagnósticos como `Dmesg`, `Lsblk`, `Top` e logs).
+  - **Grade de Consoles + Lista com Boxart**: Consoles vazios são ocultados automaticamente; ao abrir um console, os jogos são exibidos em lista vertical legível com painel lateral de capa/boxart e descrição.
+  - **Menu Rápido (`START`)**: Acesso instantâneo a Configurações do Sistema, Autolaunch, Recarregar Catálogo, Reiniciar e Desligar de qualquer lugar.
+- **Otimizações de Performance**:
+  - Indexação $O(1)$ de diretórios de capas (`icons/`), eliminando milhares de syscalls no cartão SD ao abrir o menu.
+  - Cache LRU com `unordered_map` para textos (`TextCache`) e ícones (`IconCache`), além de polling de bateria reduzido (5 s) e renderização sob demanda (*dirty-only*).
 
 ---
 
@@ -23,6 +26,8 @@ O Puppy procura arquivos de configuração, aplicativos padrão e estado do sist
 | `/usr/share/puppy/apps.puppy` | Definições de aplicativos do sistema |
 | `/home/player/apps.puppy` | Definições de aplicativos do usuário |
 | `/home/player/.local/share/applications/*.puppy` | Arquivos modulares de configuração `.puppy` do usuário |
+| `/home/player/.local/share/puppy/favorites.txt` | Lista de jogos e apps favoritos |
+| `/home/player/.local/share/puppy/recents.txt` | Histórico dos últimos jogos e apps abertos |
 | `/home/player/autolaunch` | Arquivo de configuração para inicialização automática no boot |
 
 ---
@@ -62,11 +67,12 @@ ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;
 ## Controles
 | Ação | Controle do Portátil |
 | :--- | :--- |
-| **Navegar na Grade** | D-Pad / Analógico Esquerdo |
-| **Pular 5 Itens** | **L** / **R** |
-| **Trocar Categoria** | Botão **X** |
-| **Abrir Aplicativo** | Botão **A** |
-| **Alternar Autolaunch** | Botão **Y** |
+| **Navegar na Grade / Lista** | D-Pad / Analógico Esquerdo |
+| **Trocar Aba Principal / Pular Página** | **L** / **R** (ou **X** para avançar aba) |
+| **Abrir Console / Jogo / App** | Botão **A** |
+| **Voltar (da Lista / Menu Rápido)** | Botão **B** |
+| **Favoritar / Desfavoritar** | Botão **Y** |
+| **Menu Rápido (Autolaunch, Energia, Reload)** | **START** |
 | **Configurações do Sistema** | **SELECT** |
 
 ---
