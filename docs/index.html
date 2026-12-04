@@ -5,21 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>boasorteOS</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .lang-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            padding: 8px 12px 0;
+        }
+        .lang-btn {
+            background: transparent;
+            border: 2px solid currentColor;
+            padding: 3px 10px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: inherit;
+        }
+        .lang-btn.active {
+            background: #e53935;
+            border-color: #e53935;
+            color: #fff;
+        }
+    </style>
 </head>
 <body>
     <div class="wrapper">
+        <div class="lang-bar">
+            <button type="button" class="lang-btn active" id="btn-pt" onclick="setSiteLang('pt')">PT</button>
+            <button type="button" class="lang-btn" id="btn-en" onclick="setSiteLang('en')">EN</button>
+        </div>
         <header class="advert-header">
             <div class="warning-stripe">
                 <span>悪い状況を最大限に活かそう。</span>
                 <span>「BOASORTE」があなたを解放するでしょう。</span>
-                <span>Otimizado, rápido e feito para o seu GA36-MB.</span>
+                <span data-i18n="stripe">Otimizado, rápido e feito para o seu GA36-MB.</span>
             </div>
 
             <div class="hero-grid">
                 <div class="title-block">
                     <h2 class="japanese-text">ボアソルチＯＳ</h2>
                     <h1 class="logo-text">boasorte<span class="red-text">OS</span></h1>
-                    <div class="version-badge">FORK OTIMIZADO</div>
+                    <div class="version-badge" data-i18n="badge">FORK OTIMIZADO</div>
                 </div>
 
                 <div class="mascot-block">
@@ -28,14 +54,14 @@
             </div>
 
             <div class="hero-sub">
-                <p>Firmware customizado para consoles portáteis Allwinner A23/A33 (baseado no goodluckOS)</p>
+                <p data-i18n="heroSub">Firmware customizado para consoles portáteis Allwinner A23/A33 (baseado no goodluckOS)</p>
             </div>
 
             <div class="action-box">
-                <a href="download.html" class="btn-download">
+                <a href="download.html" class="btn-download" data-i18n="btnDownload">
                     ADAPTAR IMAGEM [ ダウンロード ]
                 </a>
-                <a href="https://github.com/gabs-1198/boasorteOS" class="btn-secondary" target="_blank">
+                <a href="https://github.com/gabs-1198/boasorteOS" class="btn-secondary" target="_blank" data-i18n="btnGithub">
                     [ VER NO GITHUB ]
                 </a>
             </div>
@@ -43,68 +69,68 @@
 
         <hr class="thick-divider">
         <section id="features" class="ad-section">
-        <h1>Apresentando: boasorteOS</h1>
-        <p>Por muito tempo, consoles como o GA36-MB foram deixados de lado pela comunidade r36s. Quando os usuários pediam ajuda, ouviam "que pena", "lixo eletrônico" ou "peça reembolso". E embora pedir reembolso seja uma boa ideia, para muita gente isso simplesmente não era possível.</p>
+        <h1 data-i18n="introTitle">Apresentando: boasorteOS</h1>
+        <p data-i18n="introP1">Por muito tempo, consoles como o GA36-MB foram deixados de lado pela comunidade r36s. Quando os usuários pediam ajuda, ouviam "que pena", "lixo eletrônico" ou "peça reembolso". E embora pedir reembolso seja uma boa ideia, para muita gente isso simplesmente não era possível.</p>
         <br/>
-        <p>E assim eles sofriam: sem conseguir carregar jogos próprios, sem personalizar o firmware e limitados pelo péssimo firmware original de fábrica, incapazes de aproveitar a verdadeira potência do aparelho.</p>
+        <p data-i18n="introP2">E assim eles sofriam: sem conseguir carregar jogos próprios, sem personalizar o firmware e limitados pelo péssimo firmware original de fábrica, incapazes de aproveitar a verdadeira potência do aparelho.</p>
         <br/>
-        <strong>até hoje.</strong>
+        <strong data-i18n="introUntil">até hoje.</strong>
         <br/><br/>
-        <p>Baseado no excelente trabalho do <strong>goodluckOS</strong>, o <strong>boasorteOS</strong> traz melhorias de performance, qualidade de vida e um adaptador direto no navegador para atualizar sua imagem atual:</p>
+        <p data-i18n="introP3">Baseado no excelente trabalho do <strong>goodluckOS</strong>, o <strong>boasorteOS</strong> traz melhorias de performance, qualidade de vida e um adaptador direto no navegador para atualizar sua imagem atual:</p>
         <br/>
-        <p><strong>boasorteOS</strong>: um firmware customizado para consoles portáteis baseados em Allwinner A23/A33, construído para ser o mais leve, rápido e responsivo possível.</p>
+        <p data-i18n="introP4"><strong>boasorteOS</strong>: um firmware customizado para consoles portáteis baseados em Allwinner A23/A33, construído para ser o mais leve, rápido e responsivo possível.</p>
 
         <br/>
-        <span id="slogan">SE NÃO DÁ PARA TER O DINHEIRO DE VOLTA, APROVEITE CADA CENTAVO. COM BOASORTE.</span>
+        <span id="slogan" data-i18n="slogan1">SE NÃO DÁ PARA TER O DINHEIRO DE VOLTA, APROVEITE CADA CENTAVO. COM BOASORTE.</span>
         </section>
         <hr class="thick-divider">
 
         <section id="features" class="ad-section">
-            <h2 class="section-title">■ RECURSOS ■</h2>
+            <h2 class="section-title" data-i18n="featTitle">■ RECURSOS ■</h2>
 
             <div class="feature-grid">
                 <div class="feature-box">
                     <h3>PUPPY + TEXTCACHE</h3>
-                    <p>O Puppy é o launcher padrão. Leve, instantâneo, com cache de texturas de texto, salto rápido (L/R), contador de jogos e bateria. Fecha completamente ao abrir um jogo, usando zero bytes de RAM.</p>
+                    <p data-i18n="f1">O Puppy é o launcher padrão. Leve, instantâneo, com cache de texturas de texto, salto rápido (L/R), contador de jogos e bateria. Fecha completamente ao abrir um jogo, usando zero bytes de RAM.</p>
                 </div>
 
                 <div class="feature-box">
                     <h3>AUTOSTART</h3>
-                    <p>Não quer ver o menu? Marque qualquer aplicativo ou jogo com Y como Autostart para iniciá-lo automaticamente assim que o console ligar.</p>
+                    <p data-i18n="f2">Não quer ver o menu? Marque qualquer aplicativo ou jogo com Y como Autostart para iniciá-lo automaticamente assim que o console ligar.</p>
                 </div>
 
                 <div class="feature-box">
-                    <h3>ENCERRE TUDO</h3>
-                    <p>Feche qualquer aplicativo de qualquer lugar pressionando START + SELECT (ou FN + START + SELECT para forçar) e volte instantaneamente para o launcher.</p>
+                    <h3 data-i18n="f3t">ENCERRE TUDO</h3>
+                    <p data-i18n="f3">Feche qualquer aplicativo de qualquer lugar pressionando START + SELECT (ou FN + START + SELECT para forçar) e volte instantaneamente para o launcher.</p>
                 </div>
 
                 <div class="feature-box yellow-bg">
-                    <h3>SEM SWAP NO SD</h3>
-                    <p>O sistema original usa swap direto no cartão SD, o que destrói o cartão. O boasorteOS usa <strong>zram</strong> (zstd) na memória RAM para máxima velocidade e durabilidade.</p>
+                    <h3 data-i18n="f4t">SEM SWAP NO SD</h3>
+                    <p data-i18n="f4">O sistema original usa swap direto no cartão SD, o que destrói o cartão. O boasorteOS usa <strong>zram</strong> (zstd) na memória RAM para máxima velocidade e durabilidade.</p>
                 </div>
                 <div class="feature-box">
-                    <h3>JOGUE NO ESCURO</h3>
-                    <p>Com a tela ligada, o LED azul permanece apagado — ele só acende no modo sleep com a tela desligada.</p>
+                    <h3 data-i18n="f5t">JOGUE NO ESCURO</h3>
+                    <p data-i18n="f5">Com a tela ligada, o LED azul permanece apagado — ele só acende no modo sleep com a tela desligada.</p>
                 </div>
                 <div class="feature-box">
-                    <h3>CONTROLES MAIS RÁPIDOS</h3>
-                    <p>Driver de gamepad próprio com polling reduzido para <strong>8 ms (~125 Hz)</strong>, diminuindo o input lag em relação aos 16 ms originais.</p>
+                    <h3 data-i18n="f6t">CONTROLES MAIS RÁPIDOS</h3>
+                    <p data-i18n="f6">Driver de gamepad próprio com polling reduzido para <strong>8 ms (~125 Hz)</strong>, diminuindo o input lag em relação aos 16 ms originais.</p>
                 </div>
                 <div class="feature-box">
-                    <h3>COMPACTO AO EXTREMO</h3>
-                    <p>Compilado do zero para Allwinner A23/A33 (`armhf neon-vfpv4`) apenas com o essencial. Cabe com folga em um microSD de 1 GB (ou 512 MB).</p>
+                    <h3 data-i18n="f7t">COMPACTO AO EXTREMO</h3>
+                    <p data-i18n="f7">Compilado do zero para Allwinner A23/A33 (`armhf neon-vfpv4`) apenas com o essencial. Cabe com folga em um microSD de 1 GB (ou 512 MB).</p>
                 </div>
                 <div class="feature-box">
-                    <h3>SYSTEM SETTINGS COMPLETO</h3>
-                    <p>Leitura real de brilho, alternância direta entre Alto-falante e Fones, modo USB (MTP / Rede SSH) e System Info ao vivo (CPU Temp, RAM, HOME e TF-2).</p>
+                    <h3 data-i18n="f8t">SYSTEM SETTINGS COMPLETO</h3>
+                    <p data-i18n="f8">Leitura real de brilho, alternância direta entre Alto-falante e Fones, modo USB (MTP / Rede SSH) e System Info ao vivo (CPU Temp, RAM, HOME e TF-2).</p>
                 </div>
                 <div class="feature-box">
-                    <h3>CONSOLE ROOT VIA USB</h3>
-                    <p>USB TTY e rede CDC NCM habilitados. Conecte na porta OTG para transferir jogos via MTP ou acessar via SSH (`192.168.36.1`).</p>
+                    <h3 data-i18n="f9t">CONSOLE ROOT VIA USB</h3>
+                    <p data-i18n="f9">USB TTY e rede CDC NCM habilitados. Conecte na porta OTG para transferir jogos via MTP ou acessar via SSH (`192.168.36.1`).</p>
                 </div>
                 <div class="feature-box">
-                    <h3>BOOT EM 10 SEGUNDOS</h3>
-                    <p>Inicia em cerca de 10 segundos, contra mais de 50 segundos do firmware original de fábrica.</p>
+                    <h3 data-i18n="f10t">BOOT EM 10 SEGUNDOS</h3>
+                    <p data-i18n="f10">Inicia em cerca de 10 segundos, contra mais de 50 segundos do firmware original de fábrica.</p>
                 </div>
             </div>
         </section>
@@ -113,9 +139,9 @@
 
         <!-- OS Info Section -->
         <section id="info" class="ad-section inverted-section">
-            <h2 class="section-title">ESPECIFICAÇÕES DO SISTEMA</h2>
+            <h2 class="section-title" data-i18n="specTitle">ESPECIFICAÇÕES DO SISTEMA</h2>
             <div class="spec-container">
-                <ul class="spec-list">
+                <ul class="spec-list" data-i18n="specList">
                     <li><strong>KERNEL:</strong> Mainline Linux 7.2.9 (Otimizado para A23/A33)</li>
                     <li><strong>TAMANHO:</strong> Cabe em um microSD de 1 GB</li>
                     <li><strong>GPU:</strong> Driver Mesa Lima (OpenGL ES acelerado)</li>
@@ -148,14 +174,14 @@
             <li>O botão FN simplesmente não faz nada no sistema original.</li>
         </ul>
         <br/>
-        <span id="slogan">O boasorteOS resolve tudo isso — e ainda preserva seus jogos se você já usa o goodluckOS.</span>
+        <span id="slogan" data-i18n="slogan2">O boasorteOS resolve tudo isso — e ainda preserva seus jogos se você já usa o goodluckOS.</span>
         </section>
 
         <hr class="thick-divider">
 
         <section id="install" class="ad-section">
-            <h2 class="section-title">Instalação / Migração</h2>
-            <section>
+            <h2 class="section-title" data-i18n="installTitle">Instalação / Migração</h2>
+            <section data-i18n="installWarn">
             <strong>AVISO IMPORTANTE [ 重要なお知らせ ]</strong></br>
             O BOASORTEOS E SEUS DESENVOLVEDORES NÃO SE RESPONSABILIZAM POR DANOS DE HARDWARE OU PERDA DE DADOS.
             ESTE É UM SOFTWARE EXPERIMENTAL. AO INSTALAR, VOCÊ ASSUME ESSE RISCO.
@@ -164,34 +190,34 @@
             <div class="step-container">
 
                 <div class="step-box">
-                    <div class="step-num">PASSO 01</div>
+                    <div class="step-num" data-i18n="s1n">PASSO 01</div>
                     <div class="step-text">
-                        <h3>USE UM CARTÃO MICROSD DE QUALIDADE</h3>
-                        <p>Descarte o cartão genérico sem marca que veio no aparelho. Use um microSD confiável de pelo menos 1 GB (ou aproveite seu cartão atual do goodluckOS).</p>
+                        <h3 data-i18n="s1t">USE UM CARTÃO MICROSD DE QUALIDADE</h3>
+                        <p data-i18n="s1p">Descarte o cartão genérico sem marca que veio no aparelho. Use um microSD confiável de pelo menos 1 GB (ou aproveite seu cartão atual do goodluckOS).</p>
                     </div>
                 </div>
 
                 <div class="step-box">
-                    <div class="step-num">PASSO 02</div>
+                    <div class="step-num" data-i18n="s2n">PASSO 02</div>
                     <div class="step-text">
-                        <h3>ADAPTE SUA IMAGEM PARA O BOASORTEOS</h3>
-                        <p>Siga os passos no nosso <a href="download.html">Adaptador de Imagem no navegador</a> (100% offline). Você pode usar sua imagem <code>goodluckOS-*.img</code> preservando a partição HOME.</p>
+                        <h3 data-i18n="s2t">ADAPTE SUA IMAGEM PARA O BOASORTEOS</h3>
+                        <p data-i18n="s2p">Siga os passos no nosso <a href="download.html">Adaptador de Imagem no navegador</a> (100% offline). Você pode usar sua imagem <code>goodluckOS-*.img</code> preservando a partição HOME.</p>
                     </div>
                 </div>
 
                 <div class="step-box">
-                    <div class="step-num">PASSO 03</div>
+                    <div class="step-num" data-i18n="s3n">PASSO 03</div>
                     <div class="step-text">
-                        <h3>GRAVE NO CARTÃO</h3>
-                        <p>Use programas como <code>dd</code>, BalenaEtcher ou Rufus para gravar o arquivo <code>boasorteOS-*.img</code> gerado diretamente no cartão microSD.</p>
+                        <h3 data-i18n="s3t">GRAVE NO CARTÃO</h3>
+                        <p data-i18n="s3p">Use programas como <code>dd</code>, BalenaEtcher ou Rufus para gravar o arquivo <code>boasorteOS-*.img</code> gerado diretamente no cartão microSD.</p>
                     </div>
                 </div>
 
                 <div class="step-box">
-                    <div class="step-num">PASSO 04</div>
+                    <div class="step-num" data-i18n="s4n">PASSO 04</div>
                     <div class="step-text">
-                        <h3>EXPANDIR A PARTIÇÃO HOME (Opcional)</h3>
-                        <p>Ao ligar pela primeira vez em uma instalação limpa, abra o app <strong>Resize Home</strong> na aba System para expandir a partição de jogos para todo o espaço livre do cartão.</p>
+                        <h3 data-i18n="s4t">EXPANDIR A PARTIÇÃO HOME (Opcional)</h3>
+                        <p data-i18n="s4p">Ao ligar pela primeira vez em uma instalação limpa, abra o app <strong>Resize Home</strong> na aba System para expandir a partição de jogos para todo o espaço livre do cartão.</p>
                     </div>
                 </div>
             </div>
@@ -200,19 +226,19 @@
         <hr class="thick-divider">
 
         <section id="features" class="ad-section">
-            <h1>Encontrou algum problema?</h1>
-            <p>Este projeto está em evolução contínua. Se encontrar algum bug ou quiser sugerir melhorias:</p>
+            <h1 data-i18n="issueTitle">Encontrou algum problema?</h1>
+            <p data-i18n="issueP1">Este projeto está em evolução contínua. Se encontrar algum bug ou quiser sugerir melhorias:</p>
             <br/>
-            <p>Abra uma <a href="https://github.com/gabs-1198/boasorteOS/issues">nova issue no GitHub</a> descrevendo o problema e o modelo do seu aparelho.</p>
+            <p data-i18n="issueP2">Abra uma <a href="https://github.com/gabs-1198/boasorteOS/issues">nova issue no GitHub</a> descrevendo o problema e o modelo do seu aparelho.</p>
         </section>
 
         <hr class="thick-divider">
 
         <section id="install" class="ad-section">
-            <h2 class="section-title">Como adicionar jogos?</h2>
-            <p>O boasorteOS já vem com Chocolate Doom. Para adicionar suas próprias ROMs:</p>
+            <h2 class="section-title" data-i18n="gamesTitle">Como adicionar jogos?</h2>
+            <p data-i18n="gamesIntro">O boasorteOS já vem com Chocolate Doom. Para adicionar suas próprias ROMs:</p>
             <br/>
-            <ol style="margin-left:2rem;">
+            <ol style="margin-left:2rem;" data-i18n="gamesList">
                 <li>Conecte o console no PC via cabo USB (MTP) ou insira o microSD (slot 1 ou slot TF-2).</li>
                 <li>Abra a partição <span class="code">HOME</span> (ou a raiz do cartão TF-2).</li>
                 <li>Entre na pasta <span class="code">roms</span> e escolha a subpasta do sistema (<span class="code">snes</span>, <span class="code">psx</span>, <span class="code">gba</span>, etc.).</li>
@@ -224,10 +250,10 @@
         <hr class="thick-divider">
 
         <section id="install" class="ad-section">
-            <h2 class="section-title">Como adicionar novos Cores?</h2>
-            <p>Você pode adicionar outros núcleos Libretro facilmente:</p>
+            <h2 class="section-title" data-i18n="coresTitle">Como adicionar novos Cores?</h2>
+            <p data-i18n="coresIntro">Você pode adicionar outros núcleos Libretro facilmente:</p>
             <br/>
-            <ol style="margin-left:2rem;">
+            <ol style="margin-left:2rem;" data-i18n="coresList">
                 <li>Monte a partição <span class="code">HOME</span> no computador.</li>
                 <li>Crie uma pasta chamada <span class="code">cores</span> na raiz da partição <span class="code">HOME</span>.</li>
                 <li>Cole o arquivo do novo core (<span class="code">.so</span> para <span class="code">armhf</span>) dentro dela.</li>
@@ -235,14 +261,14 @@
                 <li>Adicione um bloco <span class="code">[ARCHIVE]</span> apontando o <span class="code">COMMAND</span> para <span class="code">/home/player/cores/{seu_core}.so</span>.</li>
             </ol>
             <br/>
-            Cores compatíveis: <a href="https://buildbot.libretro.com/nightly/linux/armhf/latest/">https://buildbot.libretro.com/nightly/linux/armhf/latest/</a>
+            <span data-i18n="coresCompat">Cores compatíveis:</span> <a href="https://buildbot.libretro.com/nightly/linux/armhf/latest/">https://buildbot.libretro.com/nightly/linux/armhf/latest/</a>
         </section>
 
         <!-- Footer -->
         <footer class="advert-footer">
             <div class="footer-grid">
                 <div class="footer-logo">boasorte<span class="red-text">OS</span></div>
-                <div class="footer-text">
+                <div class="footer-text" data-i18n="footer">
                     FORK <a href="https://github.com/gabs-1198/boasorteOS">BOASORTEOS</a> BASEADO NO <a href="https://github.com/CodeZombie/goodluckOS">GOODLUCKOS</a> (JEREMY CLARK, MORTELIL &amp; CONTRIBUIDORES).<br>
                     SEM VÍNCULO COM FABRICANTES DE HARDWARE GENÉRICO.<br>
                     TUDO SOB LICENÇA GPL V2.
@@ -251,5 +277,91 @@
         </footer>
     </div>
 
+<script>
+const SITE_I18N = {
+  en: {
+    stripe: "Optimized, fast, and built for your GA36-MB.",
+    badge: "OPTIMIZED FORK",
+    heroSub: "Custom firmware for Allwinner A23/A33 handheld consoles (based on goodluckOS)",
+    btnDownload: "ADAPT IMAGE [ ダウンロード ]",
+    btnGithub: "[ VIEW ON GITHUB ]",
+    introTitle: "Introducing: boasorteOS",
+    introP1: "For too long, consoles like the GA36-MB were cast aside by the r36s community. When users asked for help, they were told \"too bad\", \"e-waste\", or \"get a refund\". And while getting a refund is a good idea, for many people that just wasn't possible.",
+    introP2: "And so they suffered: unable to load their own games, unable to customize the firmware, and stuck with the awful stock factory firmware, unable to unlock the real power of their device.",
+    introUntil: "until today.",
+    introP3: "Building on the great work of <strong>goodluckOS</strong>, <strong>boasorteOS</strong> brings performance improvements, quality-of-life features, and a browser-based adapter to update your existing image:",
+    introP4: "<strong>boasorteOS</strong>: a custom firmware for Allwinner A23/A33 handheld consoles, built to be as light, fast, and responsive as possible.",
+    slogan1: "IF YOU CAN'T GET YOUR MONEY BACK, GET EVERY PENNY'S WORTH. WITH BOASORTE.",
+    featTitle: "■ FEATURES ■",
+    f1: "Puppy is the default launcher. Lightweight, instant, with text texture caching, fast page jump (L/R), game counter, and battery indicator. Closes completely when launching a game, using zero bytes of RAM.",
+    f2: "Don't want to see the menu? Mark any app or game with Y as Autostart to launch it automatically as soon as the console powers on.",
+    f3t: "KILL EVERYTHING",
+    f3: "Close any application from anywhere by pressing START + SELECT (or FN + START + SELECT to force kill) and return instantly to the launcher.",
+    f4t: "NO SD SWAP",
+    f4: "The stock OS uses swap directly on the SD card, wearing it out fast. boasorteOS uses <strong>zram</strong> (zstd) in RAM for maximum speed and card longevity.",
+    f5t: "PLAY IN THE DARK",
+    f5: "While the screen is on, the blue LED stays off — it only lights up in sleep mode when the screen is off.",
+    f6t: "FASTER CONTROLS",
+    f6: "Custom gamepad driver with polling reduced to <strong>8 ms (~125 Hz)</strong>, cutting input lag in half compared to the original 16 ms.",
+    f7t: "ULTRA COMPACT",
+    f7: "Built from scratch for Allwinner A23/A33 (<code>armhf neon-vfpv4</code>) with only the essentials. Fits easily on a 1 GB (or 512 MB) microSD card.",
+    f8t: "FULL SYSTEM SETTINGS",
+    f8: "Accurate brightness reading, direct Speaker/Headphones toggle, USB mode (MTP / SSH Network), and live System Info (CPU Temp, RAM, HOME & TF-2).",
+    f9t: "ROOT CONSOLE OVER USB",
+    f9: "USB TTY and CDC NCM networking enabled. Plug into the OTG port to transfer games via MTP or connect via SSH (<code>192.168.36.1</code>).",
+    f10t: "10-SECOND BOOT",
+    f10: "Boots in around 10 seconds, compared to over 50 seconds on the stock factory firmware.",
+    specTitle: "SYSTEM SPECIFICATIONS",
+    specList: "<li><strong>KERNEL:</strong> Mainline Linux 7.2.9 (Optimized for A23/A33)</li><li><strong>SIZE:</strong> Fits on a 1 GB microSD card</li><li><strong>GPU:</strong> Mesa Lima driver (accelerated OpenGL ES)</li><li><strong>GLIBC:</strong> 2.44</li><li><strong>LICENSE:</strong> GPL 2.0</li><li><strong>DISPLAY DRIVER:</strong> Reverse-engineered (jd9366-ga36mbv1-2)</li><li><strong>GAMEPAD DRIVER:</strong> Reverse-engineered (GPIO + UART 9600, 8ms)</li><li><strong>DEVICE TREE:</strong> Built from scratch for A23/A33 (Panel 1 &amp; 2)</li><li><strong>SWAP:</strong> ZRAM (256 MB zstd)</li><li><strong>BUILD:</strong> Containerized Docker / Buildroot system</li>",
+    slogan2: "boasorteOS fixes all of this — and even preserves your games if you already use goodluckOS.",
+    installTitle: "Installation / Migration",
+    installWarn: "<strong>IMPORTANT NOTICE [ 重要なお知らせ ]</strong></br>BOASORTEOS AND ITS DEVELOPERS ARE NOT RESPONSIBLE FOR HARDWARE DAMAGE OR DATA LOSS. THIS IS EXPERIMENTAL SOFTWARE. BY INSTALLING IT, YOU ASSUME ALL RISKS.",
+    s1n: "STEP 01",
+    s1t: "USE A QUALITY MICROSD CARD",
+    s1p: "Discard the unbranded stock card that came with the device. Use a reliable microSD card of at least 1 GB (or reuse your current goodluckOS card).",
+    s2n: "STEP 02",
+    s2t: "ADAPT YOUR IMAGE FOR BOASORTEOS",
+    s2p: "Follow the steps in our <a href=\"download.html\">browser-based Image Adapter</a> (100% offline). You can use your existing <code>goodluckOS-*.img</code> while preserving the HOME partition.",
+    s3n: "STEP 03",
+    s3t: "FLASH TO THE CARD",
+    s3p: "Use tools like <code>dd</code>, BalenaEtcher, or Rufus to flash the generated <code>boasorteOS-*.img</code> file directly onto the microSD card.",
+    s4n: "STEP 04",
+    s4t: "EXPAND THE HOME PARTITION (Optional)",
+    s4p: "On first boot of a clean install, open the <strong>Resize Home</strong> app in the System tab to expand the games partition to use all free space on the card.",
+    issueTitle: "Found an issue?",
+    issueP1: "This project is under continuous development. If you find a bug or want to suggest improvements:",
+    issueP2: "Open a <a href=\"https://github.com/gabs-1198/boasorteOS/issues\">new issue on GitHub</a> describing the problem and your device model.",
+    gamesTitle: "How to add games?",
+    gamesIntro: "boasorteOS comes with Chocolate Doom pre-installed. To add your own ROMs:",
+    gamesList: "<li>Connect the console to your PC via USB (MTP) or insert the microSD card (slot 1 or TF-2 slot).</li><li>Open the <span class=\"code\">HOME</span> partition (or the root of your TF-2 card).</li><li>Enter the <span class=\"code\">roms</span> folder and pick the system subfolder (<span class=\"code\">snes</span>, <span class=\"code\">psx</span>, <span class=\"code\">gba</span>, etc.).</li><li>Copy your ROM files there.</li><li>To add box art, place <span class=\"code\">.png</span>/<span class=\"code\">.jpg</span> images in the <span class=\"code\">icons</span> folder with the exact same filename as the game.</li>",
+    coresTitle: "How to add new Cores?",
+    coresIntro: "You can easily add other Libretro cores:",
+    coresList: "<li>Mount the <span class=\"code\">HOME</span> partition on your computer.</li><li>Create a folder named <span class=\"code\">cores</span> at the root of the <span class=\"code\">HOME</span> partition.</li><li>Copy the new core file (<span class=\"code\">.so</span> for <span class=\"code">armhf</span>) into it.</li><li>Open the <span class=\"code\">apps.puppy</span> file at the root of the <span class=\"code\">HOME</span> partition.</li><li>Add an <span class=\"code\">[ARCHIVE]</span> block pointing <span class=\"code\">COMMAND</span> to <span class=\"code\">/home/player/cores/{your_core}.so</span>.</li>",
+    coresCompat: "Compatible cores:",
+    footer: "FORK <a href=\"https://github.com/gabs-1198/boasorteOS\">BOASORTEOS</a> BASED ON <a href=\"https://github.com/CodeZombie/goodluckOS\">GOODLUCKOS</a> (JEREMY CLARK, MORTELIL &amp; CONTRIBUTORS).<br>NO AFFILIATION WITH GENERIC HARDWARE MANUFACTURERS.<br>EVERYTHING LICENSED UNDER GPL V2."
+  }
+};
+
+const PT_SNAPSHOT = {};
+document.querySelectorAll("[data-i18n]").forEach(el => {
+  PT_SNAPSHOT[el.dataset.i18n] = el.innerHTML;
+});
+
+function setSiteLang(lang) {
+  localStorage.setItem("boasorte_lang", lang);
+  document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+  document.getElementById("btn-pt").classList.toggle("active", lang !== "en");
+  document.getElementById("btn-en").classList.toggle("active", lang === "en");
+  const dict = lang === "en" ? SITE_I18N.en : PT_SNAPSHOT;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k] !== undefined) el.innerHTML = dict[k];
+  });
+}
+
+if (localStorage.getItem("boasorte_lang") === "en") {
+  setSiteLang("en");
+}
+</script>
 </body>
 </html>

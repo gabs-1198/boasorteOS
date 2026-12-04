@@ -1,36 +1,37 @@
 # Puppy
-**Puppy** is the default application launcher for **goodluckOS**. It was built from scratch to be small, simple, flexible, and most importantly: fast.
+O **Puppy** é o launcher de aplicativos padrão do **boasorteOS / goodluckOS**. Ele foi construído do zero para ser pequeno, simples, flexível e, o mais importante: rápido.
 
-Puppy works alongside `appd` to ensure that it never hogs system resources while you play. When you launch a game or application, Puppy completely closes out, leaving all RAM and CPU power dedicated entirely to your game.
-
----
-
-## Features
-- Written in C++ using SDL2 for lightweight rendering and instant startup.
-- Completely exits upon launching games/apps to free up system memory and processing power.
-- Modern and familiar directional navigation across categories and application tiles.
-- Automatically expands archive directories into launchable tiles based on defined extensions and Libretro cores.
-- Easily set any application to launch automatically at boot.
+O Puppy trabalha em conjunto com o `appd` para garantir que nunca consuma recursos do sistema enquanto você joga. Quando você abre um jogo ou aplicativo, o Puppy fecha completamente, deixando toda a memória RAM e CPU dedicadas exclusivamente ao seu jogo.
 
 ---
 
-## File Structure & System Paths
-Puppy looks for configuration files, standard desktop applications, and system state in the following locations:
+## Recursos
+- Escrito em C++ usando SDL2 para renderização leve e inicialização instantânea.
+- Fecha completamente ao abrir jogos/aplicativos para liberar memória e processamento.
+- Navegação direcional moderna e familiar entre categorias e blocos de aplicativos.
+- Expande automaticamente diretórios de ROMs em itens selecionáveis com base nas extensões e cores Libretro configurados.
+- Permite definir facilmente qualquer aplicativo ou jogo para iniciar automaticamente no boot (Autostart).
+- Cache de texturas de texto (`TextCache`), salto rápido de 5 em 5 itens (`L`/`R`), contador de itens e indicador de bateria.
 
-| Path | Description |
+---
+
+## Estrutura de Arquivos e Caminhos do Sistema
+O Puppy procura arquivos de configuração, aplicativos padrão e estado do sistema nos seguintes locais:
+
+| Caminho | Descrição |
 | :--- | :--- |
-| `/usr/share/puppy/apps.puppy` | System-wide application definitions |
-| `/home/player/apps.puppy` | User application definitions |
-| `/home/player/.local/share/applications/*.puppy` | Modular user `.puppy` configuration files |
-| `/home/player/autolaunch` | Target configuration file for autolaunching on boot |
+| `/usr/share/puppy/apps.puppy` | Definições de aplicativos do sistema |
+| `/home/player/apps.puppy` | Definições de aplicativos do usuário |
+| `/home/player/.local/share/applications/*.puppy` | Arquivos modulares de configuração `.puppy` do usuário |
+| `/home/player/autolaunch` | Arquivo de configuração para inicialização automática no boot |
 
 ---
 
-## Configuration (`apps.puppy`) Syntax
-Puppy uses INI-formatted `.puppy` files to populate its application catalog. 
+## Sintaxe de Configuração (`apps.puppy`)
+O Puppy usa arquivos `.puppy` no formato INI para montar seu catálogo de aplicativos.
 
-### Direct Application Entries (`[ENTRY]`)
-To add an individual application or game, use the `[ENTRY]` block:
+### Entradas Diretas de Aplicativos (`[ENTRY]`)
+Para adicionar um aplicativo ou jogo individual, use o bloco `[ENTRY]`:
 
 ```ini
 [ENTRY]
@@ -42,8 +43,8 @@ ICON=/home/player/ports/supertux/icon.png
 TERMINAL=0
 ```
 
-### Archive Entries (`[ARCHIVE]`)
-To automatically scan a directory for ROMs or software and map them to an emulator core:
+### Entradas de Arquivos / ROMs (`[ARCHIVE]`)
+Para escanear automaticamente um diretório em busca de ROMs ou softwares e associá-los a um core de emulador:
 
 ```ini
 [ARCHIVE]
@@ -58,24 +59,27 @@ ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;
 
 ---
 
-## Controls
-| Action | Handheld Control |
+## Controles
+| Ação | Controle do Portátil |
 | :--- | :--- |
-| **Navigate Grid** | D-Pad / Left Analog Stick |
-| **Launch App** | **A** Button |
-| **Toggle Autolaunch** | **Y** Button |
+| **Navegar na Grade** | D-Pad / Analógico Esquerdo |
+| **Pular 5 Itens** | **L** / **R** |
+| **Trocar Categoria** | Botão **X** |
+| **Abrir Aplicativo** | Botão **A** |
+| **Alternar Autolaunch** | Botão **Y** |
+| **Configurações do Sistema** | **SELECT** |
 
 ---
 
-## Frequently Asked Questions
-### Can I add my own emulator cores / archives?
-Yes! To add a new emulator:
-1. Obtain the appropriate `armhf` Libretro core `.so` file.
-2. Place it into `/usr/lib/libretro/` or anywhere in your `HOME` partition.
-3. Open `/home/player/apps.puppy` and add a new `[ARCHIVE]` section pointing `COMMAND` to your core binary, using `%s` as the filename placeholder.
+## Perguntas Frequentes
+### Posso adicionar meus próprios cores / emuladores?
+Sim! Para adicionar um novo emulador:
+1. Obtenha o arquivo `.so` do core Libretro compilado para `armhf`.
+2. Coloque-o em `/usr/lib/libretro/` ou em qualquer pasta da sua partição `HOME` (ex.: `/home/player/cores/`).
+3. Abra `/home/player/apps.puppy` e adicione uma nova seção `[ARCHIVE]` apontando `COMMAND` para o binário do seu core, usando `%s` como marcador para o caminho da ROM.
 
 ---
 
-## Coming Soon
-- EmulationStation (`es_systems.cfg`) schema support
-- Custom themes and layout customization
+## Em Breve
+- Suporte ao esquema do EmulationStation (`es_systems.cfg`)
+- Temas customizados e personalização de layout

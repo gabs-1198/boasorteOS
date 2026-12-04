@@ -1,20 +1,21 @@
-# goodluckOS Ports/Software
-Thanks to the oustanding work by the goodluckOS community, we now have a growing catalogue of excellent ports and software available.
-## Software
-| Name | Author | Description | Link | 
-| ---- | ------ | ----------- | ---- |
-| Mediabox | lw10a | A small media player. Supports Music, Videos and PDF. | [https://github.com/lw10a/Mediabox-goodluckOS/releases/latest](https://github.com/lw10a/Mediabox-goodluckOS/releases/latest) |
+# Ports e Softwares para boasorteOS / goodluckOS
+Graças ao trabalho incrível da comunidade, temos um catálogo crescente de ports e softwares compatíveis disponíveis.
+
+## Softwares
+| Nome | Autor | Descrição | Link |
+| ---- | ----- | --------- | ---- |
+| Mediabox | lw10a | Um reprodutor de mídia leve. Suporta Música, Vídeos e PDF. | [https://github.com/lw10a/Mediabox-goodluckOS/releases/latest](https://github.com/lw10a/Mediabox-goodluckOS/releases/latest) |
 
 ## Launchers
-| Name | Author | Description | Link |
-| ---- | ------ | ----------- | ---- |
-| Kennel | rincewindcz | A feature-packed alternative launcher | [https://github.com/rincewindcz/kennel](https://github.com/rincewindcz/kennel) |
+| Nome | Autor | Descrição | Link |
+| ---- | ----- | --------- | ---- |
+| Kennel | rincewindcz | Um launcher alternativo cheio de recursos | [https://github.com/rincewindcz/kennel](https://github.com/rincewindcz/kennel) |
 
 ## Ports
-| Game | Port Author | Link |
-| ---- | ------ | ---- |
-| Balatro, Quake, Undertale, Diablo, + More! | rincewindcz | [https://ga36.genserek.net/](https://ga36.genserek.net/) |
-| GTA III | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-gta3/releases](https://github.com/nyakaspeter/glOSports-gta3/releases)
+| Jogo | Autor do Port | Link |
+| ---- | ------------- | ---- |
+| Balatro, Quake, Undertale, Diablo e mais! | rincewindcz | [https://ga36.genserek.net/](https://ga36.genserek.net/) |
+| GTA III | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-gta3/releases](https://github.com/nyakaspeter/glOSports-gta3/releases) |
 | GTA Vice City | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-gtavc/releases](https://github.com/nyakaspeter/glOSports-gtavc/releases) |
 | GTA San Andreas | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-gtasa/releases](https://github.com/nyakaspeter/glOSports-gtasa/releases) |
 | GTA Liberty City Stories | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-gtalcs/releases](https://github.com/nyakaspeter/glOSports-gtalcs/releases) |
@@ -27,9 +28,9 @@ Thanks to the oustanding work by the goodluckOS community, we now have a growing
 | Hotline Miami 2: Wrong Number | Péter Nyakas | [https://github.com/nyakaspeter/glOSports-hotlinemiami2/releases](https://github.com/nyakaspeter/glOSports-hotlinemiami2/releases) |
 | Undertale | igol23 | [https://github.com/igol23/glOSports-undertale](https://github.com/igol23/glOSports-undertale) |
 | Luanti (Minetest) | Maicon Alves | [https://github.com/alvesmaicon/luanti](https://github.com/alvesmaicon/luanti) |
-| Stardew Valley | Maicon Alves | [https://github.com/alvesmaicon/glOSports-stardew/releases](https://github.com/alvesmaicon/glOSports-stardew/releases)
+| Stardew Valley | Maicon Alves | [https://github.com/alvesmaicon/glOSports-stardew/releases](https://github.com/alvesmaicon/glOSports-stardew/releases) |
 | Ship of Harkinian & 2 Ship 2 Harkinian | Maicon Alves | [https://github.com/alvesmaicon/glOSports-harbourmasters](https://github.com/alvesmaicon/glOSports-harbourmasters) |
 | Minecraft (Bedrock) | TwtEnchantP0wer | [https://github.com/TwtEnchantp0wer/glosports-minecraft-bedrock/releases/](https://github.com/TwtEnchantp0wer/glosports-minecraft-bedrock/releases/) |
 
-### Did we miss something?
-If you want your software/port included in this document, open a new [Issue](https://github.com/CodeZombie/goodluckOS/issues/) (or make an PR for this file) and we'll add it right away.
+### Esquecemos de algo?
+Se quiser incluir seu software ou port neste documento, abra uma nova [Issue](https://github.com/gabs-1198/boasorteOS/issues/) (ou envie um PR para este arquivo) e adicionaremos em seguida.

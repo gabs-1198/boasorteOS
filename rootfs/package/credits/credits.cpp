@@ -185,6 +185,44 @@ struct Ini {
     }
 };
 
+struct CreditsStrings {
+    const char* code;
+    const char* playing;
+    const char* paused;
+    const char* next;
+    const char* prev;
+};
+
+static const CreditsStrings kCreditsStrings[] = {
+    {"zh", u8"播放中", u8"已暂停", u8"下一个", u8"上一个"},
+    {"es", u8"REPRODUCIENDO", u8"PAUSADO", u8"SIGUIENTE", u8"ANTERIOR"},
+    {"en", u8"PLAYING", u8"PAUSED", u8"NEXT", u8"PREV"},
+    {"fr", u8"LECTURE", u8"PAUSE", u8"SUIVANT", u8"PRÉC."},
+    {"pt", u8"REPRODUZINDO", u8"PAUSADO", u8"PRÓXIMO", u8"ANTERIOR"},
+    {"ru", u8"ИГРАЕТ", u8"ПАУЗА", u8"ДАЛЕЕ", u8"НАЗАД"},
+    {"id", u8"MEMUTAR", u8"JEDA", u8"BERIKUTNYA", u8"SEBELUMNYA"},
+    {"de", u8"WIEDERGABE", u8"PAUSIERT", u8"WEITER", u8"ZURÜCK"},
+    {"ja", u8"再生中", u8"一時停止", u8"次へ", u8"前へ"},
+    {"sw", u8"INACHEZA", u8"IMESITISHWA", u8"IFUATAYO", u8"ILIYOPITA"}
+};
+
+std::string readSavedLanguage() {
+    std::ifstream f("/etc/player-flags/language");
+    std::string code;
+    if (f && (f >> code)) {
+        for (char& c : code) c = (char)tolower((unsigned char)c);
+        return code;
+    }
+    return "en";
+}
+
+const CreditsStrings& getCreditsStrings(const std::string& lang) {
+    for (const auto& s : kCreditsStrings) {
+        if (lang == s.code) return s;
+    }
+    return kCreditsStrings[2]; // en
+}
+
 std::string trim(const std::string& s) {
     size_t a = 0, b = s.size();
     while (a < b && isspace((unsigned char)s[a])) a++;
@@ -618,13 +656,14 @@ struct App {
     }
 
     void doAction(Action a) {
+        const auto& tr = getCreditsStrings(readSavedLanguage());
         switch (a) {
             case A_PAUSE:
                 playing = !playing;
-                osd(playing ? "PLAYING" : "PAUSED", !playing);
+                osd(playing ? tr.playing : tr.paused, !playing);
                 break;
-            case A_NEXT: showCredit(creditIdx + 1); osd("NEXT"); break;
-            case A_PREV: showCredit(creditIdx - 1); osd("PREV"); break;
+            case A_NEXT: showCredit(creditIdx + 1); osd(tr.next); break;
+            case A_PREV: showCredit(creditIdx - 1); osd(tr.prev); break;
             case A_QUIT: running = false; break;
         }
     }
@@ -812,8 +851,14 @@ void App::shutdown() {
 
 int main(int argc, char** argv) {
     std::string path = argc > 1 ? argv[1] : "/usr/share/credits/credits.ini";
+    std::string lang = readSavedLanguage();
     Ini ini;
-    if (!loadIni(path, ini)) fprintf(stderr, "Warning: cannot read '%s'\n", path.c_str());
+    bool loaded = false;
+    if (lang != "en" && path.size() > 4 && path.compare(path.size() - 4, 4, ".ini") == 0) {
+        std::string locPath = path.substr(0, path.size() - 4) + "." + lang + ".ini";
+        loaded = loadIni(locPath, ini);
+    }
+    if (!loaded && !loadIni(path, ini)) fprintf(stderr, "Warning: cannot read '%s'\n", path.c_str());
 
     // seed rng
     rng.s ^= (uint32_t)SDL_GetPerformanceCounter() ^ ((uint32_t)time(nullptr) * 2654435761u);

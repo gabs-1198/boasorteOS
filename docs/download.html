@@ -160,31 +160,61 @@
     font-size: 0.85rem;
   }
   .nav-back:hover { color: var(--fg); }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+  }
+  .top-bar .nav-back { margin-top: 0; }
+  .lang-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .lang-switch button {
+    margin: 0;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.78rem;
+    background: var(--card);
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+  .lang-switch button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
 </style>
 </head>
 
 <body>
 <main x-data="adapter" x-cloak @file-chosen="onFile">
-  <a href="index.html" class="nav-back"><i class="bi bi-arrow-left"></i> Voltar para boasorteOS</a>
+  <div class="top-bar">
+    <a href="index.html" class="nav-back"><i class="bi bi-arrow-left"></i> <span x-text="t('back')"></span></a>
+    <div class="lang-switch">
+      <button type="button" :class="{active: lang === 'pt'}" @click="setLang('pt')">PT</button>
+      <button type="button" :class="{active: lang === 'en'}" @click="setLang('en')">EN</button>
+    </div>
+  </div>
   <h1><span class="thick italic">boasorte<span class="red large-text">OS</span></span></h1>
-  <p class="subtitle">Adaptador de Imagem (goodluckOS / Stock SD &rarr; boasorteOS)</p>
+  <p class="subtitle" x-text="t('subtitle')"></p>
 
   <div class="info-panel">
-    <p><strong>Como funciona:</strong> Tudo roda 100% no seu navegador (nenhum arquivo é enviado para a internet).</p>
-    <p>Se você já possui uma imagem <code>goodluckOS-*.img</code> (ou o dump de 128 MiB do cartão original), este adaptador preserva o bootloader/<code>script.bin</code> do seu aparelho e injeta o kernel (<code>8ms</code> gamepad polling) + rootfs otimizado do <strong>boasorteOS</strong>.</p>
+    <p><strong x-text="t('howTitle')"></strong> <span x-text="t('how1')"></span></p>
+    <p x-html="t('how2')"></p>
   </div>
 
   <!-- STEP 1 -->
   <div x-data="{helpOpen: false}" :class="{'active-step': !step1Complete}">
-    <h3>Passo 1: Carregue sua imagem goodluckOS (ou Stock SD) <span class="subhead" @click="helpOpen = !helpOpen">ajuda</span></h3>
+    <h3><span x-text="t('step1Title')"></span> <span class="subhead" @click="helpOpen = !helpOpen" x-text="t('help')"></span></h3>
     <div class="info-panel" x-show="helpOpen">
-      <p>Selecione o arquivo <code>goodluckOS-*.img</code> que você já tem no PC ou o dump <code>stock_sdcard.img</code> (mínimo 84 MiB / 172032 setores).</p>
-      <p>Se você carregar uma imagem <code>goodluckOS</code> completa (&gt; 512 MiB), poderá optar por manter a sua partição <strong>HOME</strong> (jogos, capas e saves) intacta.</p>
+      <p x-html="t('step1Help1')"></p>
+      <p x-html="t('step1Help2')"></p>
     </div>
 
     <div x-data="dropzone" data-kind="source" @dragover.prevent="dragOver" @dragleave="dragLeave" @drop.prevent="drop">
       <label class="drop" :class="cssClass">
-        <b>Sua imagem goodluckOS-*.img (ou stock_sdcard.img)</b>
+        <b x-text="t('step1DropTitle')"></b>
         <span x-text="label"></span>
         <input type="file" @change="pick">
       </label>
@@ -192,7 +222,7 @@
 
     <label class="option-box" x-show="hasHomePartition">
       <input type="checkbox" x-model="preserveHome" @change="rebuildIfReady">
-      <span>Preservar partição <strong>HOME</strong> (ROMs, saves e configs) da imagem carregada</span>
+      <span x-html="t('preserveHome')"></span>
     </label>
 
     <div class="log" x-show="!step1Logs.isEmpty">
@@ -201,24 +231,20 @@
       </template>
     </div>
 
-    <button class="secondary" x-show="hasScriptBin" @click="downloadScriptBin">
-      Baixar script.bin extraído
-    </button>
-    <button class="secondary" x-show="sourceFile && !step1Complete" @click="proceedAnyway">
-      Prosseguir mesmo assim (imagem customizada)
-    </button>
+    <button class="secondary" x-show="hasScriptBin" @click="downloadScriptBin" x-text="t('downloadScript')"></button>
+    <button class="secondary" x-show="sourceFile && !step1Complete" @click="proceedAnyway" x-text="t('proceedAnyway')"></button>
   </div>
 
   <!-- STEP 2 -->
   <div :class="{'active-step': !step2Complete && step1Complete, 'disabled': !step1Complete}" x-data="{helpOpen: false}">
-    <h3>Passo 2: Carregue a imagem base do boasorteOS <span class="subhead" @click="helpOpen = !helpOpen">ajuda</span></h3>
+    <h3><span x-text="t('step2Title')"></span> <span class="subhead" @click="helpOpen = !helpOpen" x-text="t('help')"></span></h3>
     <div class="info-panel" x-show="helpOpen">
-      <p>Selecione o arquivo <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> gerado pelo build do <strong>boasorteOS</strong> (em <code>image/out/</code>) ou baixado das Releases.</p>
-      <p>Certifique-se de usar o SoC correto (<strong>A23</strong> ou <strong>A33</strong>) compatível com seu aparelho.</p>
+      <p x-html="t('step2Help1')"></p>
+      <p x-html="t('step2Help2')"></p>
     </div>
 
     <div class="row">
-      <a class="download button fullwidth" :href="releaseUrl" target="_blank" x-text="'Ver Releases boasorteOS (' + detectedSoc.toUpperCase() + ' / ' + panelType + ')'"></a>
+      <a class="download button fullwidth" :href="releaseUrl" target="_blank" x-text="t('viewReleases') + ' (' + detectedSoc.toUpperCase() + ' / ' + panelType + ')'"></a>
       <select class="button secondary" x-model="panelType" style="margin-bottom:0.5rem;">
         <option value="panel1" selected>Panel 1</option>
         <option value="panel2">Panel 2</option>
@@ -242,8 +268,8 @@
 
   <!-- STEP 3 -->
   <div :class="{'active-step': step2Complete, 'disabled': !step2Complete}">
-    <h3>Passo 3: Baixar imagem adaptada para boasorteOS</h3>
-    <a class="download button fullwidth" :href="output?.url ?? '#'" :download="output?.name ?? 'boasorteOS.img'" x-text="output?.label ?? 'Complete os passos anteriores'"></a>
+    <h3 x-text="t('step3Title')"></h3>
+    <a class="download button fullwidth" :href="output?.url ?? '#'" :download="output?.name ?? 'boasorteOS.img'" x-text="output?.label ?? t('completePrev')"></a>
   </div>
 </main>
 
@@ -305,6 +331,55 @@ async function sha256Hex(buffer) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+const I18N = {
+  pt: {
+    back: "Voltar para boasorteOS",
+    subtitle: "Adaptador de Imagem (goodluckOS / Stock SD → boasorteOS)",
+    howTitle: "Como funciona:",
+    how1: "Tudo roda 100% no seu navegador (nenhum arquivo é enviado para a internet).",
+    how2: "Se você já possui uma imagem <code>goodluckOS-*.img</code> (ou o dump de 128 MiB do cartão original), este adaptador preserva o bootloader/<code>script.bin</code> do seu aparelho e injeta o kernel (<code>8ms</code> gamepad polling) + rootfs otimizado do <strong>boasorteOS</strong>.",
+    step1Title: "Passo 1: Carregue sua imagem goodluckOS (ou Stock SD)",
+    help: "ajuda",
+    step1Help1: "Selecione o arquivo <code>goodluckOS-*.img</code> que você já tem no PC ou o dump <code>stock_sdcard.img</code> (mínimo 84 MiB / 172032 setores).",
+    step1Help2: "Se você carregar uma imagem <code>goodluckOS</code> completa (&gt; 512 MiB), poderá optar por manter a sua partição <strong>HOME</strong> (jogos, capas e saves) intacta.",
+    step1DropTitle: "Sua imagem goodluckOS-*.img (ou stock_sdcard.img)",
+    preserveHome: "Preservar partição <strong>HOME</strong> (ROMs, saves e configs) da imagem carregada",
+    downloadScript: "Baixar script.bin extraído",
+    proceedAnyway: "Prosseguir mesmo assim (imagem customizada)",
+    step2Title: "Passo 2: Carregue a imagem base do boasorteOS",
+    step2Help1: "Selecione o arquivo <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> gerado pelo build do <strong>boasorteOS</strong> (em <code>image/out/</code>) ou baixado das Releases.",
+    step2Help2: "Certifique-se de usar o SoC correto (<strong>A23</strong> ou <strong>A33</strong>) compatível com seu aparelho.",
+    viewReleases: "Ver Releases boasorteOS",
+    step3Title: "Passo 3: Baixar imagem adaptada para boasorteOS",
+    completePrev: "Complete os passos anteriores",
+    dropIdle: "Arraste o arquivo aqui ou clique para selecionar",
+    downloadPrefix: "Baixar"
+  },
+  en: {
+    back: "Back to boasorteOS",
+    subtitle: "Image Adapter (goodluckOS / Stock SD → boasorteOS)",
+    howTitle: "How it works:",
+    how1: "Everything runs 100% locally in your browser (no files are uploaded).",
+    how2: "If you already have a <code>goodluckOS-*.img</code> (or the 128 MiB stock SD dump), this adapter preserves your device's bootloader/<code>script.bin</code> and injects the <strong>boasorteOS</strong> kernel (<code>8ms</code> gamepad polling) + optimized rootfs.",
+    step1Title: "Step 1: Load your goodluckOS (or Stock SD) image",
+    help: "help",
+    step1Help1: "Select your existing <code>goodluckOS-*.img</code> or <code>stock_sdcard.img</code> dump (minimum 84 MiB / 172032 sectors).",
+    step1Help2: "If you load a full <code>goodluckOS</code> image (&gt; 512 MiB), you can choose to preserve your <strong>HOME</strong> partition (games, covers, and saves).",
+    step1DropTitle: "Your goodluckOS-*.img (or stock_sdcard.img)",
+    preserveHome: "Preserve <strong>HOME</strong> partition (ROMs, saves & configs) from loaded image",
+    downloadScript: "Download extracted script.bin",
+    proceedAnyway: "Proceed anyway (custom image)",
+    step2Title: "Step 2: Load the boasorteOS base image",
+    step2Help1: "Select the <code>goodluck_base_&lt;soc&gt;_&lt;panel&gt;.img</code> file built by <strong>boasorteOS</strong> (in <code>image/out/</code>) or downloaded from Releases.",
+    step2Help2: "Make sure to use the matching SoC (<strong>A23</strong> or <strong>A33</strong>) for your device.",
+    viewReleases: "View boasorteOS Releases",
+    step3Title: "Step 3: Download adapted boasorteOS image",
+    completePrev: "Complete the previous steps",
+    dropIdle: "Drag file here or click to select",
+    downloadPrefix: "Download"
+  }
+};
+
 document.addEventListener("alpine:init", () => {
   Alpine.data("dropzone", () => ({
     kind: "",
@@ -312,7 +387,7 @@ document.addEventListener("alpine:init", () => {
     file: null,
     init() { this.kind = this.$el.dataset.kind; },
     get label() {
-      if (!this.file) return "Arraste o arquivo aqui ou clique para selecionar";
+      if (!this.file) return this.t ? this.t("dropIdle") : I18N[localStorage.getItem("boasorte_lang") === "en" ? "en" : "pt"].dropIdle;
       return `${this.file.name} (${(this.file.size / 1048576).toFixed(1)} MiB)`;
     },
     get cssClass() { return this.file ? "done" : (this.isOver ? "over" : ""); },
@@ -328,6 +403,17 @@ document.addEventListener("alpine:init", () => {
   }));
 
   Alpine.data("adapter", () => ({
+    lang: localStorage.getItem("boasorte_lang") === "en" ? "en" : "pt",
+    setLang(l) {
+      this.lang = l;
+      localStorage.setItem("boasorte_lang", l);
+      document.documentElement.lang = l === "en" ? "en" : "pt-BR";
+      if (this.output) {
+        const mb = this.output.label.match(/\(([^)]+)\)/)?.[1] ?? "";
+        this.output.label = `${this.t("downloadPrefix")} ${this.output.name} (${mb})`;
+      }
+    },
+    t(key) { return (I18N[this.lang] || I18N.pt)[key] || key; },
     sourceFile: null,
     baseFile: null,
     step1Logs: createLog(),

@@ -1,21 +1,21 @@
-# Example Entry:
+# Exemplo de Entrada / Example Entry:
 #
 # [ENTRY]
 # CATEGORY=Applications
-# NAME=Some Application
-# DESCRIPTION=This is an application!
+# NAME=Algum Aplicativo
+# DESCRIPTION=Este é um aplicativo!
 # ICON=/home/player/icons/application-icon.png
 # COMMAND=launch-the-application --some-flag
 #
-# Example Archive:
-# Fields:
-#   NAME: The name of the archive.
-#   Description: A longer description of the archive.
-#   ENTRY_DIRECTORIES: A semicolon-separated list of directories Puppy will look for roms in for this category
-#   ENTRY_EXTENSIONS: The file-extensions for roms that Puppy will look for in ENTRY_DIRECTORIES
-#   ENTRY_ICONS_DIRECTORIES: Where Puppy will look for per-rom icons
-#   DEFAULT_ICON: The default icon to show if a per-rom icon wasn't found.
-#   COMMAND: The command to launch entries with. `%s` gets replaced with the path to the rom file.
+# Exemplo de Arquivo / Example Archive:
+# Campos / Fields:
+#   NAME: O nome do arquivo/categoria. / The name of the archive.
+#   Description: Uma descrição mais longa. / A longer description of the archive.
+#   ENTRY_DIRECTORIES: Lista separada por ponto e vírgula onde o Puppy procura ROMs. / Semicolon-separated list of directories Puppy will look for roms in.
+#   ENTRY_EXTENSIONS: Extensões de arquivo que o Puppy procura em ENTRY_DIRECTORIES. / The file-extensions for roms that Puppy will look for.
+#   ENTRY_ICONS_DIRECTORIES: Onde o Puppy procura capas/ícones por ROM. / Where Puppy will look for per-rom icons.
+#   DEFAULT_ICON: Ícone padrão se nenhuma capa for encontrada. / The default icon to show if a per-rom icon wasn't found.
+#   COMMAND: Comando para iniciar a entrada. `%s` é substituído pelo caminho da ROM. / The command to launch entries with. `%s` gets replaced with the path to the rom file.
 #
 # [ARCHIVE]
 # NAME=Playstation

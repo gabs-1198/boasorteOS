@@ -1,45 +1,42 @@
-# goodluckOS Kernel
-This is the goodluckOS Linux kernel.
+# Kernel do boasorteOS / goodluckOS
+Este é o kernel Linux utilizado pelo boasorteOS (baseado no goodluckOS).
 
 ## Drivers
-Two drivers have been written via reverse-engineering to support the entirely undocumented Display and Gamepad peripherals.
+Dois drivers foram escritos via engenharia reversa para dar suporte aos periféricos de Tela (Display) e Gamepad, que não possuíam documentação.
 
-### The Display
-The display was a complete nightmare to figure out. 
+### A Tela (Display)
+A tela foi um verdadeiro desafio para descobrir como funcionava.
 
-I've spent around 100 hours on just this driver, but I think it's finally in a state where I can say it's ship-worthy.
+Foram cerca de 100 horas dedicadas apenas a este driver até deixá-lo pronto para uso.
 
-The script.bin file (a primitive device-tree alternative) contained reference to a jd9366_8inch as lcd0. I found a simple jd9366 driver online. It's basically boilerplate MIPI-DSI. I set it all up, compiled, booted, and the display wouldn't initialize. Turn out I needed the specific initialization sequence to get the panel to do anything. There's basically zero specific markings anywhere on the display to indicate what it actually is (I doubt it's an actual jd9366_8inch. The actual display is 3.5 inches).
+O arquivo `script.bin` (uma alternativa primitiva ao device-tree) continha referência a um `jd9366_8inch` como `lcd0`. Um driver genérico `jd9366` foi encontrado online — basicamente MIPI-DSI padrão. Após configurar, compilar e iniciar, a tela não inicializava. Descobriu-se que era necessária a sequência de inicialização específica para o painel responder. Não há praticamente nenhuma marcação na tela indicando o modelo exato (é improvável que seja realmente um `jd9366_8inch`, já que a tela física tem 3,5 polegadas).
 
-The `init sequence` was eventually discovered by pulling the original linux 3.4 compiled kernel module (lcd.ko) from the original firmware and analyzing it with Ghidra.
-Thankfully the dorks who compiled the original firmware left debug symbols on, so REing was not nearly as difficult as it should have been. Within a few hours I had my init sequence.
+A `init sequence` foi descoberta extraindo o módulo de kernel compilado original do Linux 3.4 (`lcd.ko`) do firmware de fábrica e analisando-o no Ghidra.
+Felizmente, quem compilou o firmware original deixou os símbolos de debug ativados, então a engenharia reversa foi bem mais tranquila do que seria normalmente. Em poucas horas a sequência de inicialização foi obtida.
 
-Some slight modifications were made to get the jd9366 driver to work on linux 6.12 (and eventually 7.2), I inserted the init sequence and boom: we had pixels.
+Com pequenas modificações para fazer o driver `jd9366` funcionar no Linux 6.12 (e posteriormente 7.2), a sequência de inicialização foi inserida e pronto: tivemos imagem na tela.
 
-This got the display up, but only about 90% of the time. The remaining 10% of the time the display would fail to initialize. 
+Isso fazia a tela ligar, mas apenas em cerca de 90% das vezes. Nos outros 10%, a tela falhava ao inicializar.
 
-I added debug statements everywhere, and the kernel logs would either tell me the device was offline, or the MIPI d-phy was unavailable.
+Foram adicionados logs de debug por toda parte, e o kernel dizia que o dispositivo estava offline ou que o MIPI d-phy estava indisponível.
 
-This was almost certainly the result of the bootloader initializing the display, pushing pixels, and then not doing any kind of cleanup before handing it off the to the linux kernel.
-90% of the time the display was in a functional-enough state to allow the kernel to run the probe/prepare in the driver, but other times it wasn't. 
+Isso acontecia porque o bootloader inicializava a tela, exibia a imagem de boot e não fazia nenhuma limpeza antes de passar o controle para o kernel Linux. Em 90% das vezes a tela ficava em um estado aceitável para o driver executar `probe`/`prepare`, mas em outros momentos não.
 
-I then spent about four straight days debugging, adding `dev_info` calls to every concevable file in the linux source that touches mipi/dsi/dcs/drm, but nothing gave any kind of indication of why the failure was happening, only that the display was not responding.
+Após cerca de quatro dias inteiros depurando e adicionando `dev_info` em todos os arquivos relacionados a `mipi`/`dsi`/`dcs`/`drm`, percebeu-se que o driver assumia que a tela estaria desligada ao ser inicializada, e não fazia um reset completo além de alternar o pino de reset padrão — o que não bastava para tirar a tela do estado estranho deixado pelo bootloader.
 
-So as it turns out: my driver was assuming the device would be powered off by the time it was initialized, it wasn't doing any kind of hardware reset beyond the standard reset-pin toggle, which wasn't enough with the display in it's weird state left over by the bootloader.
+Ao adicionar um ciclo de desligar e ligar energia logo no início da sequência `prepare`, a tela passou a inicializar de forma confiável 100% das vezes.
 
-I added a fun little power-off-power-on cycle at the top of the `prepare` sequence before finally:it would reliably start initialize every single time.
+### O Gamepad
+Este foi bem peculiar. O fabricante colocou quase todos os botões do gamepad (exceto vol+/vol-) diretamente em GPIOs — super simples. Tecnicamente nem seria preciso escrever um driver para eles, bastaria mapeá-los como botões no `.dts`. Porém, os analógicos são ligados de um jeito surpreendente: o Allwinner A33 não tem pinos ADC de uso geral suficientes, então para ler valores analógicos era preciso ou fazer gambiarra no `mic-in` de áudio, ou no LRADC de 6 bits, ou (que foi o que fizeram) adicionar um segundo microcontrolador (MCU) de baixo consumo para ler os analógicos e enviá-los ao A33. Bizarramemente, em vez de SPI ou I2C, escolheram usar UART.
 
-### The Gamepad
-This one was very strange. The manufacturer decided to put the gamepad buttons (except vol+/vol-) straight on GPIOs, super easy. I technically don't even need to write a driver to get those working, I could get linux to recognize them as buttons or keys straight from the `.dts`. However, the analog sticks are wired up in a surprising way. It turns out the Allwinner A33 doesn't really have general purpose ADC pins, so if you want to read analog values from something, say, an analog stick's axis, you have to either hack it into the audio subsystem's mic-in, hack it into the 6-bit LRADC (probably not ideal for reading an anog stick), or (and this is what they did) add a second, low power MCU to read the analog values and transmit them back to the A33 over a bus like SPI or I2C. Bizarrely, they decided to not use SPI or I2C and instead opted for uart. Strange choice.
+O detalhe chato é que esse MCU secundário exige uma sequência de inicialização enviada pelo host (o A33). Então, novamente, o módulo do driver original foi extraído e analisado no Ghidra para obter os bytes exatos.
 
-The annoying part about this is that the secondary MCU requires an initialization sequence from the host (the a33). So once again I found the driver module in the original firmware, cracked open Ghidra and found the bytes.
+Com os analógicos e GPIOs funcionando, para consolidar tudo como um único dispositivo no Linux, os GPIOs foram removidos do `.dts` e passaram a ser lidos por polling dentro do próprio driver (reduzido para **8 ms** no `boasorteOS`). O RetroArch (e provavelmente a maioria dos jogos) não lida bem com dois controles separados ao mesmo tempo, então essa foi a solução mais limpa em baixo nível.
 
-At this point I had analog sticks working and GPIOs working in the dts. To consolidate everything so it would enumerate as a single device in Linux, I took the GPIOs out of the dts and polled them inside my driver. Retroarch (and probably every other game) don't like using two gamepad controllers at once, so this seemed like the simplest low level solution to that problem.
-
-## How Do I Flash this Directly?
-If you want to test changes to the kernel without rebuilding/reflashing the entire goodluckOS image, follow these steps:
-1. Run `./build.sh` to build the kernel image.
-2. Plug your goodluckOS microSD card into your linux computer
-3. Run `lsblk` to identify the sd card device (not a partition)
-4. Flash `out/android_boot.img` with `sudo dd if=out/android_boot_a33.img bs=512 seek=172032 conv=notrunc status=progress of=/dev/sdX` where `sdX` is your microSD card device, and `a33` is `a23` if that's the SoC your unit has.
-5. Run `sync` to make sure the bits are fully written to the microSD card.
+## Como gravar o Kernel diretamente?
+Se quiser testar alterações no kernel sem recompilar ou regravar a imagem inteira do sistema, siga estes passos:
+1. Execute `./build.sh` dentro de `kernel/` para compilar a imagem do kernel.
+2. Conecte o cartão microSD do sistema ao seu computador Linux.
+3. Execute `lsblk` para identificar o dispositivo do cartão SD (não a partição).
+4. Grave `out/android_boot_a33.img` com `sudo dd if=out/android_boot_a33.img bs=512 seek=172032 conv=notrunc status=progress of=/dev/sdX` (substitua `sdX` pelo dispositivo do cartão e `a33` por `a23` se esse for o SoC do seu aparelho).
+5. Execute `sync` para garantir que todos os dados foram gravados no cartão microSD.

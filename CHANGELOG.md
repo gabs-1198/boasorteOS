@@ -1,26 +1,27 @@
-## [UNRELEASED]
-### Added
-- USB networking: SSH, SCP and SFTP over the USB cable, switched on with `usb-mode.sh network`
-### Fixed
-- Shutdown and reboot no longer hang with the USB cable plugged in
+# Histórico de Alterações (Changelog)
 
-## [0.1.0]  - 2026-10-10
-### Added
+## [NÃO LANÇADO / UNRELEASED]
+### Adicionado
+- Rede USB: SSH, SCP e SFTP via cabo USB, ativado com `usb-mode.sh network`
+- Tradução completa das documentações, Guia do Usuário no sistema, Créditos e seletor PT/EN na página web do `boasorteOS`
+### Corrigido
+- Desligamento e reinicialização não travam mais com o cabo USB conectado
+
+## [0.1.0] - 2026-10-10
+### Adicionado
 - USB MTP
-- TF-2 SUPPORT
-- A23 Support
-- Panel 2 Support
-- Appd/Appctl for much better application management
-- Evsieve for interacting with TUI/keyboard applications with the gamepad
-- Several terminal applications accessible via Puppy
-- Repeat-keys in Puppy
-- Credits application
-- 
+- Suporte a TF-2 (2º cartão microSD)
+- Suporte ao SoC A23
+- Suporte ao Painel 2 (Panel 2)
+- Appd/Appctl para gerenciamento muito melhor de aplicativos
+- Evsieve para interagir com aplicativos TUI/teclado usando o gamepad
+- Diversos aplicativos de terminal acessíveis pelo Puppy
+- Repetição de teclas/botões (repeat-keys) no Puppy
+- Aplicativo de Créditos
 
-### Changed
-- Coupled Puppy's application launch behaviour to appctl instead of the OS itself.
-- Fixed some button behaviour in Retroarch
-- 
+### Alterado
+- Comportamento de abertura de aplicativos do Puppy acoplado ao `appctl` em vez do sistema operacional diretamente
+- Corrigido o comportamento de alguns botões no RetroArch
 
 ## [0.0.1] - 2026-09-26
-- Initial release
+- Lançamento inicial

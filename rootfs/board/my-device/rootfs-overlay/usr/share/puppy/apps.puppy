@@ -38,7 +38,7 @@ CATEGORY=System
 NAME=User Guide
 DESCRIPTION=Learn how to use goodluckOS
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --output repeat=enable & less /usr/share/doc/user_guide.txt
+COMMAND=/usr/local/bin/user-guide.sh
 ICON=/usr/share/icons/user-guide.png
 
 [ENTRY]

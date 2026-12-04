@@ -1,0 +1,19 @@
+Como Usar o boasorteOS
+    Bem-vindo ao boasorteOS!
+
+Atalhos de Botões (Hotkeys)
+    START + SELECT      : Fecha o aplicativo atual normalmente
+    START + SELECT + FN : Força o encerramento do aplicativo atual
+    FN + VOL UP/DOWN    : Ajusta o brilho da tela
+    FN + CIMA           : Exibe gráfico de uso de CPU/GPU
+    FN + BAIXO          : Alterna saída de áudio (Alto-falante ou Fones)
+    POWER               : Liga/desliga a tela (modo sleep)
+
+Navegação no Puppy (Launcher)
+    D-Pad / Analógico   : Navegar pelos aplicativos e jogos
+    A                   : Abrir aplicativo ou jogo
+    B                   : Voltar para a tela anterior
+    L / R               : Pular 5 itens rapidamente
+    X                   : Alternar categoria
+    Y                   : Definir/remover Autostart (iniciar ao ligar)
+    SELECT              : Abrir Configurações do Sistema

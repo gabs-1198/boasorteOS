@@ -1,5 +1,5 @@
-How To Use goodluckOS
-    Welcome to goodluckOS!
+How To Use boasorteOS
+    Welcome to boasorteOS!
 
 Button Shortcuts
     START + SELECT      : Gracefully close running application
@@ -8,3 +8,12 @@ Button Shortcuts
     FN + UP             : Show CPU/GPU stat graph
     FN + DOWN           : Toggle audio output (Speaker or Headphones)
     POWER               : Toggle the screen
+
+Puppy Launcher Navigation
+    D-Pad / Analog      : Navigate applications and games
+    A                   : Open application or game
+    B                   : Go back
+    L / R               : Jump 5 items quickly
+    X                   : Switch category
+    Y                   : Toggle Autostart (launch on boot)
+    SELECT              : Open System Settings
