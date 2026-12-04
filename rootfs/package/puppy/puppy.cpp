@@ -69,7 +69,6 @@ constexpr int kBorder             = 3;
 constexpr Uint32 kBatteryPollMs   = 5000;
 constexpr Uint32 kRepeatDelayMs   = 230;
 constexpr Uint32 kRepeatRateMs    = 42;
-constexpr Uint32 kInputPollMs     = 10;
 constexpr int kStickPress         = 16000;
 constexpr int kStickRelease       = 8000;
 constexpr size_t kMaxCachedIcons  = 48;
@@ -1056,13 +1055,7 @@ static void launchEntry(Model& m, const Entry& e) {
 }
 
 static bool waitEvent(SDL_Event* ev, int timeoutMs) {
-    const Uint32 end = SDL_GetTicks() + timeoutMs;
-    for (;;) {
-        if (SDL_PollEvent(ev)) return true;
-        const Sint32 left = (Sint32)(end - SDL_GetTicks());
-        if (left <= 0) return false;
-        SDL_Delay(std::min<Uint32>(left, kInputPollMs));
-    }
+    return SDL_WaitEventTimeout(ev, timeoutMs) != 0;
 }
 
 struct BatteryInfo {

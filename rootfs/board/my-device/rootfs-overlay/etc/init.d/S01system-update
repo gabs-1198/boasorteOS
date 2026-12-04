@@ -23,7 +23,15 @@ mountpoint -q /home/player || mount /home/player 2>/dev/null || exit 0
 [ -d "$UPDATE_DIR" ] || exit 0
 
 # Procura por arquivos de atualização suportados
-IMG_FILE=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | grep -v '/android_boot\.img$' | head -n 1)
+IMG_FILE=""
+for f in "$UPDATE_DIR"/*.img; do
+    [ -f "$f" ] || continue
+    case "$(basename "$f")" in
+        android_boot.img) continue ;;
+    esac
+    IMG_FILE="$f"
+    break
+done
 BOOT_FILE=""
 [ -f "$UPDATE_DIR/android_boot.img" ] && BOOT_FILE="$UPDATE_DIR/android_boot.img"
 ROOTFS_TAR=""
@@ -41,6 +49,37 @@ log() {
     { printf '%s\n' "$*" > "$CONSOLE"; } 2>/dev/null
 }
 
+verify_sha256() {
+    _file=$1
+    _sumfile="${_file}.sha256"
+    [ -f "$_sumfile" ] || return 0
+    command -v sha256sum >/dev/null 2>&1 || return 0
+    _expected=$(awk '{print $1}' "$_sumfile" | head -n 1)
+    [ -n "$_expected" ] || return 0
+    _actual=$(sha256sum "$_file" | awk '{print $1}')
+    if [ "$_expected" != "$_actual" ]; then
+        log "ERRO: SHA256 invalido para $(basename "$_file")."
+        return 1
+    fi
+    return 0
+}
+
+backup_flags() {
+    FLAGS_BAK=/tmp/player-flags-bak
+    rm -rf "$FLAGS_BAK"
+    if [ -d /etc/player-flags ]; then
+        cp -a /etc/player-flags "$FLAGS_BAK" 2>/dev/null || true
+    fi
+}
+
+restore_flags() {
+    if [ -d /tmp/player-flags-bak ]; then
+        mkdir -p /etc/player-flags
+        cp -a /tmp/player-flags-bak/. /etc/player-flags/ 2>/dev/null || true
+        rm -rf /tmp/player-flags-bak
+    fi
+}
+
 : > "$LOG"
 { printf '\033[2J\033[H\033[?25l' > "$CONSOLE"; } 2>/dev/null
 echo "1" > "$LED_PATH" 2>/dev/null
@@ -56,6 +95,8 @@ if [ -n "$IMG_FILE" ]; then
     MAGIC=$(dd if="$IMG_FILE" bs=1 skip=$((KERNEL_SEEK * 512)) count=8 2>/dev/null)
     if [ "$MAGIC" != "ANDROID!" ]; then
         log "ERRO: Cabecalho ANDROID! nao encontrado no setor $KERNEL_SEEK. Ignorando."
+    elif ! verify_sha256 "$IMG_FILE"; then
+        log "Abortando atualizacao de imagem."
     else
         MNT=/tmp/upd-rootfs
         mkdir -p "$MNT"
@@ -63,10 +104,13 @@ if [ -n "$IMG_FILE" ]; then
             log "Atualizando kernel..."
             if dd if="$IMG_FILE" of="$MMC" bs=512 skip=$KERNEL_SEEK seek=$KERNEL_SEEK count=90112 conv=notrunc 2>>"$LOG"; then
                 log "Atualizando sistema (rootfs)..."
+                backup_flags
                 if tar -C "$MNT" -cf - . | tar -C / -xf - 2>>"$LOG"; then
+                    restore_flags
                     UPDATED=1
                     log "Imagem aplicada com sucesso!"
                 else
+                    restore_flags
                     log "ERRO: falha ao extrair rootfs da imagem."
                 fi
             else
@@ -78,14 +122,18 @@ if [ -n "$IMG_FILE" ]; then
         fi
         rmdir "$MNT" 2>/dev/null
     fi
-    rm -f "$IMG_FILE"
+    rm -f "$IMG_FILE" "${IMG_FILE}.sha256"
 fi
 
 # 2. Atualização avulsa de kernel (android_boot.img)
 if [ -n "$BOOT_FILE" ]; then
     log "Verificando kernel: android_boot.img"
     MAGIC=$(dd if="$BOOT_FILE" bs=1 count=8 2>/dev/null)
-    if [ "$MAGIC" = "ANDROID!" ]; then
+    if [ "$MAGIC" != "ANDROID!" ]; then
+        log "ERRO: android_boot.img invalido (sem cabecalho ANDROID!)."
+    elif ! verify_sha256 "$BOOT_FILE"; then
+        log "Abortando atualizacao de kernel."
+    else
         log "Gravando novo kernel..."
         if dd if="$BOOT_FILE" of="$MMC" bs=512 seek=$KERNEL_SEEK conv=notrunc 2>>"$LOG"; then
             UPDATED=1
@@ -93,27 +141,30 @@ if [ -n "$BOOT_FILE" ]; then
         else
             log "ERRO: falha ao gravar android_boot.img."
         fi
-    else
-        log "ERRO: android_boot.img invalido (sem cabecalho ANDROID!)."
     fi
-    rm -f "$BOOT_FILE"
+    rm -f "$BOOT_FILE" "${BOOT_FILE}.sha256"
 fi
 
 # 3. Atualização avulsa de rootfs (rootfs.tar / .tar.gz / .tar.xz)
 if [ -n "$ROOTFS_TAR" ]; then
     log "Verificando pacote: $(basename "$ROOTFS_TAR")"
-    if tar -tf "$ROOTFS_TAR" >/dev/null 2>>"$LOG"; then
+    if ! verify_sha256 "$ROOTFS_TAR"; then
+        log "Abortando atualizacao de rootfs."
+    elif tar -tf "$ROOTFS_TAR" >/dev/null 2>>"$LOG"; then
         log "Extraindo novo rootfs..."
+        backup_flags
         if tar -xpf "$ROOTFS_TAR" -C / 2>>"$LOG"; then
+            restore_flags
             UPDATED=1
             log "Rootfs atualizado com sucesso!"
         else
+            restore_flags
             log "ERRO: falha ao extrair $(basename "$ROOTFS_TAR")."
         fi
     else
         log "ERRO: arquivo $(basename "$ROOTFS_TAR") corrompido."
     fi
-    rm -f "$ROOTFS_TAR"
+    rm -f "$ROOTFS_TAR" "${ROOTFS_TAR}.sha256"
 fi
 
 sync

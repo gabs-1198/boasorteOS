@@ -272,6 +272,36 @@ std::string get_cpu_temp_str() {
 }
 
 std::string get_ram_usage_str() {
+    unsigned long total_kb = 0;
+    unsigned long avail_kb = 0;
+    bool has_total = false;
+    bool has_avail = false;
+
+    std::ifstream meminfo("/proc/meminfo");
+    std::string key;
+    unsigned long val = 0;
+    std::string unit;
+    while (meminfo >> key >> val) {
+        if (key == "MemTotal:") {
+            total_kb = val;
+            has_total = true;
+        } else if (key == "MemAvailable:") {
+            avail_kb = val;
+            has_avail = true;
+        }
+        std::getline(meminfo, unit);
+        if (has_total && has_avail) break;
+    }
+
+    if (has_total && has_avail) {
+        unsigned long total_mb = total_kb / 1024;
+        unsigned long avail_mb = avail_kb / 1024;
+        unsigned long used_mb = total_mb > avail_mb ? total_mb - avail_mb : 0;
+        char buf[64];
+        snprintf(buf, sizeof(buf), "%lu / %lu MB", used_mb, total_mb);
+        return buf;
+    }
+
     struct sysinfo info;
     if (sysinfo(&info) != 0) return "N/A";
     unsigned long total_mb = (info.totalram * info.mem_unit) / (1024 * 1024);

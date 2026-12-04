@@ -7,12 +7,13 @@ BL=/sys/class/backlight/backlight/brightness
 FREEZE=/sys/fs/cgroup/appd/cgroup.freeze
 SLEEP=/tmp/sleep-state        # what to undo on wake: pid of the gamepad grab, speaker on/off
 
-current_brightness=$(cat "$BL")
+current_brightness=$(cat "$BL" 2>/dev/null)
+[ -n "$current_brightness" ] || current_brightness=0
 
-if [ "$current_brightness" -eq 0 ]; then
+if [ "$current_brightness" -eq 0 ] 2>/dev/null; then
     if [ -f "$SLEEP" ]; then
         read -r grab speaker <"$SLEEP"
-        kill "$grab" 2>/dev/null
+        [ -n "$grab" ] && kill "$grab" 2>/dev/null
         [ "$speaker" = speaker ] && /usr/local/bin/audio-output.sh speaker
         rm -f "$SLEEP"
     fi
@@ -28,11 +29,16 @@ else
     echo "0" > "$BL"
     echo "1" > /sys/class/leds/blue:status/brightness
     echo 1 > "$FREEZE" 2>/dev/null
+    pad=
     for e in /sys/class/input/event*; do
-        [ "$(cat "$e/device/name")" = "GA36-MB Gamepad" ] && pad=/dev/input/${e##*/}
+        [ -r "$e/device/name" ] || continue
+        [ "$(cat "$e/device/name" 2>/dev/null)" = "GA36-MB Gamepad" ] && pad=/dev/input/${e##*/}
     done
-    evsieve --input "$pad" grab >/dev/null 2>&1 &
-    grab=$!
+    grab=
+    if [ -n "$pad" ]; then
+        evsieve --input "$pad" grab >/dev/null 2>&1 &
+        grab=$!
+    fi
     speaker=$(/usr/local/bin/audio-output.sh get)
     [ "$speaker" = speaker ] && /usr/local/bin/audio-output.sh headphones
     echo "$grab $speaker" > "$SLEEP"

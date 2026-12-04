@@ -11,7 +11,7 @@ flowchart TB
     subgraph HW["Hardware (GA36-MB A23/A33)"]
         SOC["Allwinner A23 / A33<br/>ARMv7 neon-vfpv4 + Mali-400 (Lima)"]
         DISP["Display MIPI-DSI 640x480<br/>(jd9366-ga36mbv1-2)"]
-        GP["Gamepad Híbrido<br/>GPIOs (16ms poll) + UART 9600 (Analógicos)"]
+        GP["Gamepad Híbrido<br/>GPIOs (8ms poll) + UART 9600 (Analógicos)"]
         PMIC["PMIC AXP221 / AXP223<br/>Bateria + LED + Power"]
         OTG["USB OTG (MUSB)<br/>5 endpoints IN"]
     end
