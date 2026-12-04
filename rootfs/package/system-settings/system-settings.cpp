@@ -32,7 +32,7 @@ int get_brightness() {
     std::ifstream file("/sys/class/backlight/backlight/brightness");
     int b = 5;
     if (file.is_open() && (file >> b)) {
-        return std::clamp(b, 1, get_max_brightness());
+        return std::max(1, std::min(b, get_max_brightness()));
     }
     return 5;
 }
