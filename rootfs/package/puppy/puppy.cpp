@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <csignal>
 #include <cstdlib>
 #include <cmath>
 #include <filesystem>
@@ -494,9 +495,30 @@ static std::string buildArchiveCommand(const std::string& tmpl, const std::strin
     return out;
 }
 
+static volatile sig_atomic_t g_reloadRequested = 0;
+static void onSigUsr1(int) { g_reloadRequested = 1; }
+
+static std::vector<std::string> expandExternalMounts(const std::vector<std::string>& dirs) {
+    static const std::string kPrefix = "/media/external/";
+    std::vector<std::string> out = dirs;
+    std::error_code ec;
+    for (const auto& d : dirs) {
+        if (d.compare(0, kPrefix.size(), kPrefix) != 0) continue;
+        std::string suffix = d.substr(kPrefix.size());
+        for (fs::directory_iterator it("/media", ec), end; !ec && it != end; it.increment(ec)) {
+            if (!it->is_directory(ec)) continue;
+            std::string name = it->path().filename().string();
+            if (name.compare(0, 9, "external-") != 0) continue;
+            fs::path extra = it->path() / suffix;
+            if (fs::is_directory(extra, ec)) out.push_back(extra.string());
+        }
+    }
+    return out;
+}
+
 static std::string findArchiveIcon(const Archive& a, const std::string& stem) {
     static const char* kExts[] = {"png", "jpg", "jpeg"};
-    for (const auto& dir : a.iconDirs) {
+    for (const auto& dir : expandExternalMounts(a.iconDirs)) {
         for (const char* ext : kExts) {
             fs::path p = fs::path(dir) / (stem + "." + ext);
             std::error_code ec;
@@ -514,7 +536,7 @@ static std::vector<Entry> expandArchive(const Archive& a) {
     }
 
     std::vector<Entry> out;
-    for (const auto& dir : a.dirs) {
+    for (const auto& dir : expandExternalMounts(a.dirs)) {
         std::error_code ec;
         for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
             std::error_code ec2;
@@ -856,6 +878,8 @@ static Action actionFromStick(int x, int y, Action current) {
 }
 
 int main() {
+    std::signal(SIGUSR1, onSigUsr1);
+
     Model model;
     model.categories = loadCatalog();
     if (model.categories.empty()) {
@@ -896,11 +920,35 @@ int main() {
         Uint32 now = SDL_GetTicks();
         Uint32 elapsed = now - lastActivity;
         int timeout = elapsed >= kIdleCheckMs ? 0 : (int)(kIdleCheckMs - elapsed);
+        timeout = std::min(timeout, 500);
         if (held != Action::None)
             timeout = std::min(timeout, (int)std::max<Sint32>(0, (Sint32)(nextRepeat - now)));
 
         SDL_Event ev;
         if (!waitEvent(&ev, timeout)) {
+            if (g_reloadRequested) {
+                g_reloadRequested = 0;
+                std::string curCat, curName;
+                if (const Entry* e = model.selected()) {
+                    curCat = e->category;
+                    curName = e->name;
+                }
+                auto newCats = loadCatalog();
+                if (!newCats.empty()) {
+                    model.categories = std::move(newCats);
+                    model.row = 0;
+                    model.autoRow = model.autoCol = -1;
+                    int r, c;
+                    if (!curCat.empty() && model.find(curCat, curName, r, c)) {
+                        model.row = r;
+                        model.categories[r].col = c;
+                    }
+                    std::string aCat, aName;
+                    if (readAutoStartId(aCat, aName)) model.find(aCat, aName, model.autoRow, model.autoCol);
+                    dirty = true;
+                }
+                continue;
+            }
             now = SDL_GetTicks();
             if (held != Action::None && (Sint32)(now - nextRepeat) >= 0) {
                 ev.type = SDL_USEREVENT;

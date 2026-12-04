@@ -1,0 +1,12 @@
+#!/bin/sh
+# /etc/init.d/S25external-cards
+# Garante que qualquer cartão inserido no slot TF-2 ou leitor USB antes do boot seja montado.
+
+case "$1" in
+    start)
+        /usr/local/bin/external-card.sh scan &
+        ;;
+    stop|restart)
+        ;;
+esac
+exit 0

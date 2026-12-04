@@ -1,3 +1,5 @@
 # <name>                               <type> <mode> <uid>  <gid>  <major> <minor> <start> <inc> <count>
 /etc/player-flags                        d      750   player player   -       -       -       -     -
 /etc/init.d/S01system-update             f      755   0      0        -       -       -       -     -
+/etc/init.d/S25external-cards            f      755   0      0        -       -       -       -     -
+/usr/local/bin/external-card.sh          f      755   0      0        -       -       -       -     -
