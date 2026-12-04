@@ -74,6 +74,7 @@ constexpr SDL_Color kRed     {255, 92,  108, 255}; // #FF5C6C
 
 // String helper functions
 static std::string trim(const std::string& s) {
+    size_t a = 0, b = s.size();
     while (a < b && std::isspace((unsigned char)s[a])) ++a;
     while (b > a && std::isspace((unsigned char)s[b - 1])) --b;
     return s.substr(a, b - a);
