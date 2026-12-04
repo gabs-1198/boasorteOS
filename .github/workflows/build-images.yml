@@ -42,6 +42,12 @@ jobs:
           chmod +x scripts/configure.sh scripts/build.sh
           docker compose run --build --rm goodluck-builder bash -c "/src/scripts/configure.sh && /src/scripts/build.sh"
 
+      - name: Free Disk Space Before Image Packaging
+        run: |
+          sudo rm -rf rootfs/out/build rootfs/out/host rootfs/out/target rootfs/out/staging
+          docker system prune -af || true
+          df -h
+
       - name: Build Final Base Images (4 variants)
         run: |
           cd image
@@ -49,9 +55,10 @@ jobs:
           ./build.sh
           ls -lh out/
 
-      - name: Package ZIPs
+      - name: Package ZIPs and Rootfs
         run: |
           mkdir -p release_zips
+          gzip -c rootfs/out/images/rootfs.tar > release_zips/rootfs.tar.gz
           for img in image/out/goodluck_base_*.img; do
             base=$(basename "$img" .img)
             out_name="${base/goodluck_base_/boasorteOS_base_}"
@@ -64,7 +71,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: boasorteOS-base-images
-          path: release_zips/*.zip
+          path: release_zips/*
           retention-days: 30
 
       - name: Publish GitHub Release
@@ -72,6 +79,6 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           name: boasorteOS ${{ github.event.inputs.tag || github.ref_name }}
-          files: release_zips/*.zip
+          files: release_zips/*
           draft: false
           prerelease: false
