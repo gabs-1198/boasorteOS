@@ -22,6 +22,7 @@ static const char* kFontFile      = "/usr/share/fonts/Inter_24pt-Medium.ttf";
 static const char* kNotoFontFile  = "/usr/share/fonts/NotoSans.ttf";
 static const char* kCjkFontFile   = "/usr/share/fonts/NotoSansSC.ttf";
 static const char* kLangFile      = "/etc/player-flags/language";
+static const char* kThemeFile     = "/etc/player-flags/theme_color";
 static const char* kAppsFiles[]   = {"/usr/share/puppy/apps.puppy", "/home/player/apps.puppy"};
 static const char* kPuppyFiles[]   = {"/home/player/.local/share/applications"};
 //static const char* kLaunchFile    = "/dev/shm/launch";
@@ -67,8 +68,12 @@ constexpr SDL_Color kSurface {35,  37,  45,  255}; // #23252D
 constexpr SDL_Color kClear   {22,  23,  28,  255}; // #16171C
 
 // String helper functions
+constexpr SDL_Color kPurple  {179, 136, 255, 255}; // #B388FF
+constexpr SDL_Color kBlue    {77,  166, 255, 255}; // #4DA6FF
+constexpr SDL_Color kRed     {255, 92,  108, 255}; // #FF5C6C
+
+// String helper functions
 static std::string trim(const std::string& s) {
-    size_t a = 0, b = s.size();
     while (a < b && std::isspace((unsigned char)s[a])) ++a;
     while (b > a && std::isspace((unsigned char)s[b - 1])) --b;
     return s.substr(a, b - a);
@@ -82,6 +87,20 @@ static std::string upper(std::string s) {
 static std::string lower(std::string s) {
     for (auto& c : s) c = (char)std::tolower((unsigned char)c);
     return s;
+}
+
+static SDL_Color readSavedAccentColor() {
+    std::ifstream in(kThemeFile);
+    std::string key;
+    if (in && (in >> key)) {
+        key = lower(trim(key));
+        if (key == "white")  return kWhite;
+        if (key == "purple") return kPurple;
+        if (key == "blue")   return kBlue;
+        if (key == "green")  return kGreen;
+        if (key == "red")    return kRed;
+    }
+    return kYellow;
 }
 
 static std::string readSavedLanguage() {
@@ -225,6 +244,11 @@ public:
     int height(TTF_Font* font, const std::string& text, SDL_Color color, int wrapW = 0) {
         if (!font || text.empty()) return 0;
         return get(font, text, color, wrapW).h;
+    }
+
+    int width(TTF_Font* font, const std::string& text, SDL_Color color) {
+        if (!font || text.empty()) return 0;
+        return get(font, text, color, 0).w;
     }
 
 private:
@@ -404,24 +428,42 @@ struct Entry {
     std::string command;
     std::string iconPath;
 
-    void render(SDL_Renderer* r, IconCache& icons, TextCache& texts, TTF_Font* badgeFont, int x, int y, bool selected, bool autostart, const std::string& autostartLabel) const {
+    void render(SDL_Renderer* r, IconCache& icons, TextCache& texts, TTF_Font* badgeFont, TTF_Font* cardFont, int x, int y, bool selected, bool autostart, const std::string& autostartLabel, SDL_Color accent) const {
         SDL_Rect cell{x, y, kCellWidth, kCellHeight};
         SDL_SetRenderDrawColor(r, kTile.r, kTile.g, kTile.b, kTile.a);
         SDL_RenderFillRect(r, &cell);
 
+        const int labelBarH = 26;
+        const int iconAreaH = kCellHeight - labelBarH;
         IconCache::Icon icon = icons.get(iconPath);
         if (icon.tex) {
-            SDL_Rect dst{x + (kCellWidth - icon.w) / 2, y + (kCellHeight - icon.h) / 2, icon.w, icon.h};
+            int dw = icon.w;
+            int dh = icon.h;
+            if (dh > iconAreaH - 6) {
+                float s = (float)(iconAreaH - 6) / dh;
+                dh = iconAreaH - 6;
+                dw = (int)(dw * s);
+            }
+            if (dw > kCellWidth - 12) {
+                float s = (float)(kCellWidth - 12) / dw;
+                dw = kCellWidth - 12;
+                dh = (int)(dh * s);
+            }
+            SDL_Rect dst{x + (kCellWidth - dw) / 2, y + (iconAreaH - dh) / 2, dw, dh};
             SDL_RenderCopy(r, icon.tex, nullptr, &dst);
         }
 
-        if (selected) {
-            // Subtle outer glow + crisp primary border
-            SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, 80);
-            SDL_Rect outer{x - 2, y - 2, kCellWidth + 4, kCellHeight + 4};
-            SDL_RenderDrawRect(r, &outer);
+        // Compact bottom label strip inside each card for instant visual scanning
+        SDL_Rect strip{x, y + iconAreaH, kCellWidth, labelBarH};
+        SDL_SetRenderDrawColor(r, kSurface.r, kSurface.g, kSurface.b, 235);
+        SDL_RenderFillRect(r, &strip);
+        if (cardFont && !displayName.empty()) {
+            texts.draw(cardFont, displayName, x + 8, y + iconAreaH + 4,
+                       selected ? accent : kWhite, kCellWidth - 16);
+        }
 
-            SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, kYellow.a);
+        if (selected) {
+            SDL_SetRenderDrawColor(r, accent.r, accent.g, accent.b, accent.a);
             SDL_Rect strips[4] = {
                 {x, y, kCellWidth, kBorder},                                // top
                 {x, y + kCellHeight - kBorder, kCellWidth, kBorder},        // bottom
@@ -434,10 +476,10 @@ struct Entry {
         if (autostart && badgeFont) {
             const std::string& label = autostartLabel;
             const int padX = 6, padY = 2;
-            int tw = textWidth(badgeFont, label);
+            int tw = texts.width(badgeFont, label, kBlack);
             int th = TTF_FontHeight(badgeFont);
-            SDL_Rect badge{x, y, tw + padX * 2, th + padY * 2};
-            SDL_SetRenderDrawColor(r, kYellow.r, kYellow.g, kYellow.b, kYellow.a);
+            SDL_Rect badge{x + 4, y + 4, tw + padX * 2, th + padY * 2};
+            SDL_SetRenderDrawColor(r, accent.r, accent.g, accent.b, accent.a);
             SDL_RenderFillRect(r, &badge);
             texts.draw(badgeFont, label, badge.x + padX, badge.y + padY, kBlack);
         }
@@ -796,26 +838,44 @@ struct BatteryInfo {
 };
 
 static BatteryInfo readBattery() {
+    static fs::path cachedBatPath;
+    auto readFrom = [](const fs::path& dir, BatteryInfo& out) -> bool {
+        std::ifstream capFile(dir / "capacity");
+        int cap;
+        if (!(capFile >> cap)) return false;
+        out.capacity = std::clamp(cap, 0, 100);
+        std::ifstream statusFile(dir / "status");
+        std::string status;
+        if (statusFile >> status) out.charging = (status == "Charging");
+        return true;
+    };
+
     BatteryInfo info;
+    if (!cachedBatPath.empty() && readFrom(cachedBatPath, info)) {
+        return info;
+    }
+    cachedBatPath.clear();
+
     std::error_code ec;
     for (fs::directory_iterator it("/sys/class/power_supply", ec), end; !ec && it != end; it.increment(ec)) {
         std::ifstream typeFile(it->path() / "type");
         std::string type;
         if (!(typeFile >> type) || type != "Battery") continue;
-        std::ifstream capFile(it->path() / "capacity");
-        int cap;
-        if (capFile >> cap) info.capacity = std::clamp(cap, 0, 100);
-        std::ifstream statusFile(it->path() / "status");
-        std::string status;
-        if (statusFile >> status) info.charging = (status == "Charging");
-        return info;
+        if (readFrom(it->path(), info)) {
+            cachedBatPath = it->path();
+            return info;
+        }
     }
     return info; // no battery
 }
 
 class Ui {
 public:
-    explicit Ui(const std::string& lang) : lang_(lang), autostartLabel_(translateBuiltIn(lang, "autolaunch")) {
+    explicit Ui(const std::string& lang, SDL_Color accent)
+        : lang_(lang),
+          accent_(accent),
+          autostartLabel_(translateBuiltIn(lang, "autolaunch")),
+          hintsLabel_(translateBuiltIn(lang, "[A] Open  [L/R] ±5  [X] Category  [Y] Auto  [SELECT] Settings")) {
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
@@ -836,16 +896,12 @@ public:
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
         const char* fontPath = fontForLanguage(lang_);
-        uiFont    = TTF_OpenFont(fontPath, 22);
-        titleFont = TTF_OpenFont(fontPath, 34);
-        descFont  = TTF_OpenFont(fontPath, 20);
-        badgeFont = TTF_OpenFont(fontPath, 14);
+        uiFont    = TTF_OpenFont(fontPath, 16);
+        titleFont = TTF_OpenFont(fontPath, 24);
+        descFont  = TTF_OpenFont(fontPath, 14);
+        badgeFont = TTF_OpenFont(fontPath, 12);
         if (!uiFont || !titleFont || !descFont || !badgeFont)
             std::cerr << "Warning: could not load font " << fontPath << "\n";
-
-        overlay = IMG_LoadTexture(renderer, "/usr/share/puppy/assets/overlay.png");
-        if (overlay) SDL_SetTextureBlendMode(overlay, SDL_BLENDMODE_BLEND);
-        else std::cerr << "Warning: could not load /usr/share/puppy/assets/overlay.png\n";
 
         icons = std::make_unique<IconCache>(renderer, "/usr/share/puppy/assets/fallback.png");
         texts = std::make_unique<TextCache>(renderer);
@@ -855,7 +911,6 @@ public:
     ~Ui() {
         texts.reset();
         icons.reset();
-        if (overlay) SDL_DestroyTexture(overlay);
         for (TTF_Font* f : {uiFont, titleFont, descFont, badgeFont}) if (f) TTF_CloseFont(f);
         if (renderer) SDL_DestroyRenderer(renderer);
         if (window) SDL_DestroyWindow(window);
@@ -866,78 +921,128 @@ public:
     Ui& operator=(const Ui&) = delete;
 
     bool ok() const { return ok_; }
+    void setAccentColor(SDL_Color accent) { accent_ = accent; }
 
     void render(const Model& m, const BatteryInfo& battery) {
         SDL_SetRenderDrawColor(renderer, kClear.r, kClear.g, kClear.b, kClear.a);
         SDL_RenderClear(renderer);
 
+        // Render visible grid (3x2 cards, zero full-screen overlay PNG blend overhead)
+        const int gridBottom = kScreenH - kBottomBarH;
         for (int r = 0; r < (int)m.categories.size(); ++r) {
             int y = kSelY + (r - m.row) * kPitchY;
-            if (y >= kScreenH || y + kCellHeight <= 0) continue;
+            if (y >= gridBottom || y + kCellHeight <= kTopBarH) continue;
 
             const auto& entries = m.categories[r].entries;
             int rowCol = m.categories[r].col;
-            for (int c = 0; c < (int)entries.size(); ++c) {
+            int startCol = std::max(0, rowCol - 1);
+            int endCol = std::min((int)entries.size() - 1, rowCol + 2);
+            for (int c = startCol; c <= endCol; ++c) {
                 int x = kSelX + (c - rowCol) * kPitchX;
                 if (x >= kScreenW || x + kCellWidth <= 0) continue;
-                entries[c].render(renderer, *icons, *texts, badgeFont, x, y,
-                                  r == m.row && c == rowCol, m.isAutoStart(r, c), autostartLabel_);
+                entries[c].render(renderer, *icons, *texts, badgeFont, descFont, x, y,
+                                  r == m.row && c == rowCol, m.isAutoStart(r, c), autostartLabel_, accent_);
             }
         }
 
-        if (overlay) SDL_RenderCopy(renderer, overlay, nullptr, nullptr);
-        drawText_(m, battery);
+        drawBars_(m, battery);
         SDL_RenderPresent(renderer);
     }
 
 private:
     std::string lang_;
+    SDL_Color accent_;
     std::string autostartLabel_;
+    std::string hintsLabel_;
     bool sdlUp = false, ok_ = false;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
-    SDL_Texture* overlay = nullptr;
     TTF_Font *uiFont = nullptr, *titleFont = nullptr, *descFont = nullptr, *badgeFont = nullptr;
     std::unique_ptr<IconCache> icons;
     std::unique_ptr<TextCache> texts;
 
-    void drawText_(const Model& m, const BatteryInfo& battery) {
-        const int maxW = kScreenW - 2 * kTextMargin;
+    void drawBars_(const Model& m, const BatteryInfo& battery) {
+        // Top Bar
+        SDL_Rect topBar{0, 0, kScreenW, kTopBarH};
+        SDL_SetRenderDrawColor(renderer, kSurface.r, kSurface.g, kSurface.b, kSurface.a);
+        SDL_RenderFillRect(renderer, &topBar);
 
         std::string batStr = (battery.capacity >= 0)
             ? (std::to_string(battery.capacity) + "%" + (battery.charging ? " +" : ""))
             : "AC";
-        int batW = textWidth(uiFont, batStr);
-        SDL_Color batColor = (battery.capacity >= 0 && battery.capacity <= 15 && !battery.charging)
-            ? kYellow : kWhite;
-        texts->draw(uiFont, batStr, kScreenW - kTextMargin - batW, kHeaderTextYMargin, batColor);
+        SDL_Color batColor = battery.charging ? kGreen
+                           : (battery.capacity >= 0 && battery.capacity <= 15) ? kYellow : kWhite;
+        int batTextW = texts->width(uiFont, batStr, batColor);
+        int batPillW = batTextW + 16;
+        int batPillX = kScreenW - kTextMargin - batPillW;
+        SDL_Rect batPill{batPillX, 9, batPillW, 28};
+        SDL_SetRenderDrawColor(renderer, kTile.r, kTile.g, kTile.b, kTile.a);
+        SDL_RenderFillRect(renderer, &batPill);
+        texts->draw(uiFont, batStr, batPillX + 8, 13, batColor);
 
-        if (!m.categories.empty()) {
+        std::string countStr;
+        int countW = 0;
+        if (!m.categories.empty() && !m.categories[m.row].entries.empty()) {
             const Category& cat = m.categories[m.row];
-            std::string header = cat.displayName;
-            if (!cat.entries.empty()) {
-                header += " (" + std::to_string(cat.col + 1) + "/" + std::to_string(cat.entries.size()) + ")";
+            countStr = std::to_string(cat.col + 1) + "/" + std::to_string(cat.entries.size());
+            countW = texts->width(uiFont, countStr, kGrey);
+            texts->draw(uiFont, countStr, batPillX - 10 - countW, 13, kGrey);
+        }
+
+        // Category pills (scroll window starts at active category if needed)
+        int pillsMaxX = batPillX - 18 - countW;
+        int px = kTextMargin;
+        int startCat = 0;
+        // Ensure active category pill is always visible
+        int testX = kTextMargin;
+        for (int i = 0; i <= m.row && i < (int)m.categories.size(); ++i) {
+            int pw = texts->width(uiFont, m.categories[i].displayName, kBlack) + 20;
+            if (testX + pw > pillsMaxX) {
+                startCat = i;
+                testX = kTextMargin + pw + 6;
+            } else {
+                testX += pw + 6;
             }
-            texts->draw(uiFont, header, kTextMargin, kHeaderTextYMargin, kWhite, maxW - batW - 16);
+        }
+        for (int i = startCat; i < (int)m.categories.size(); ++i) {
+            bool active = (i == m.row);
+            SDL_Color fg = active ? kBlack : kGrey;
+            int tw = texts->width(uiFont, m.categories[i].displayName, fg);
+            int pw = tw + 20;
+            if (px + pw > pillsMaxX) break;
+            SDL_Rect pill{px, 9, pw, 28};
+            SDL_SetRenderDrawColor(renderer, active ? accent_.r : kTile.r,
+                                             active ? accent_.g : kTile.g,
+                                             active ? accent_.b : kTile.b, 255);
+            SDL_RenderFillRect(renderer, &pill);
+            texts->draw(uiFont, m.categories[i].displayName, px + 10, 13, fg);
+            px += pw + 6;
         }
 
-        const Entry* e = m.selected();
-        if (!e) return;
+        // Bottom Bar
+        SDL_Rect bottomBar{0, kScreenH - kBottomBarH, kScreenW, kBottomBarH};
+        SDL_SetRenderDrawColor(renderer, kSurface.r, kSurface.g, kSurface.b, kSurface.a);
+        SDL_RenderFillRect(renderer, &bottomBar);
+        SDL_SetRenderDrawColor(renderer, kTile.r, kTile.g, kTile.b, kTile.a);
+        SDL_RenderDrawLine(renderer, 0, kScreenH - kBottomBarH, kScreenW, kScreenH - kBottomBarH);
 
-        const int bottom = kScreenH - kTextMargin;
-        int descH = 0;
-        if (descFont && !e->displayDescription.empty()) {
-            descH = texts->height(descFont, e->displayDescription, kGrey, maxW - 142);
-            texts->draw(descFont, e->displayDescription, kTextMargin, bottom - descH, kGrey, 0, maxW - 142);
+        const int maxW = kScreenW - 2 * kTextMargin;
+        const int yTop = kScreenH - kBottomBarH + 7;
+        if (const Entry* e = m.selected()) {
+            if (titleFont) {
+                texts->draw(titleFont, e->displayName, kTextMargin, yTop, kWhite, maxW);
+            }
+            if (descFont && !e->displayDescription.empty()) {
+                texts->draw(descFont, e->displayDescription, kTextMargin, yTop + 29, kGrey, maxW);
+            }
         }
-        if (titleFont) {
-            int titleH = TTF_FontHeight(titleFont);
-            texts->draw(titleFont, e->displayName, kTextMargin, bottom - descH - titleH, kWhite, maxW - 142);
+        if (badgeFont) {
+            texts->draw(badgeFont, hintsLabel_, kTextMargin, kScreenH - 20, accent_, maxW);
         }
     }
 };
 
-enum class Action { None, Up, Down, Left, Right, PageLeft, PageRight, Launch, ToggleAutoStart };
+enum class Action { None, Up, Down, Left, Right, PageLeft, PageRight, NextCategory, OpenSettings, Launch, ToggleAutoStart };
 
 static Action actionFromKey(SDL_Keycode k) {
     switch (k) {
@@ -947,6 +1052,8 @@ static Action actionFromKey(SDL_Keycode k) {
         case SDLK_RIGHT:    return Action::Right;
         case SDLK_PAGEUP:   return Action::PageLeft;
         case SDLK_PAGEDOWN: return Action::PageRight;
+        case SDLK_TAB:      return Action::NextCategory;
+        case SDLK_ESCAPE:   return Action::OpenSettings;
         case SDLK_RETURN:   return Action::Launch;
         case SDLK_SPACE:    return Action::ToggleAutoStart;
         default:            return Action::None;
@@ -966,6 +1073,8 @@ static Action actionFromButton(Uint8 b) {
         case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    return Action::Right;
         case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return Action::PageLeft;
         case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::PageRight;
+        case SDL_CONTROLLER_BUTTON_X:             return Action::NextCategory;
+        case SDL_CONTROLLER_BUTTON_BACK:          return Action::OpenSettings;
         case SDL_CONTROLLER_BUTTON_A:             return Action::Launch;
         case SDL_CONTROLLER_BUTTON_Y:             return Action::ToggleAutoStart;
         default:                                  return Action::None;
@@ -1009,7 +1118,7 @@ int main() {
         if (readAutoStartId(cat, name)) model.find(cat, name, model.autoRow, model.autoCol);
     }
 
-    Ui ui(lang);
+    Ui ui(lang, readSavedAccentColor());
     if (!ui.ok()) return 1;
 
     SDL_GameController* pad = nullptr;
@@ -1050,6 +1159,7 @@ int main() {
                     curName = e->name;
                 }
                 lang = readSavedLanguage();
+                ui.setAccentColor(readSavedAccentColor());
                 auto newCats = loadCatalog(lang);
                 if (!newCats.empty()) {
                     model.categories = std::move(newCats);
@@ -1127,6 +1237,28 @@ int main() {
                 case Action::Right:     model.move(1, 0);  break;
                 case Action::PageLeft:  model.move(-kPageJump, 0); break;
                 case Action::PageRight: model.move(kPageJump, 0);  break;
+                case Action::NextCategory:
+                    if (!model.categories.empty()) {
+                        model.row = (model.row + 1) % (int)model.categories.size();
+                    }
+                    break;
+                case Action::OpenSettings: {
+                    held = Action::None;
+                    int sr, sc;
+                    if (model.find("System", "System Settings", sr, sc)) {
+                        model.row = sr;
+                        model.categories[sr].col = sc;
+                        launch(model, model.categories[sr].entries[sc]);
+                    } else {
+                        for (size_t r = 0; r < model.categories.size(); ++r) {
+                            if (model.categories[r].name == "System") {
+                                model.row = (int)r;
+                                break;
+                            }
+                        }
+                    }
+                    break;
+                }
                 case Action::ToggleAutoStart: toggleAutoStart(model); break;
                 case Action::Launch:
                     held = Action::None;

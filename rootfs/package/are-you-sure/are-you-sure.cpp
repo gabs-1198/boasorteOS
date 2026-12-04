@@ -96,6 +96,19 @@ enum class AppState {
     Error
 };
 
+static ImVec4 read_accent_color() {
+    std::ifstream file("/etc/player-flags/theme_color");
+    std::string key;
+    if (file.is_open() && (file >> key)) {
+        if (key == "white")  return ImVec4(0.961f, 0.965f, 0.980f, 1.00f);
+        if (key == "purple") return ImVec4(0.702f, 0.533f, 1.000f, 1.00f);
+        if (key == "blue")   return ImVec4(0.302f, 0.651f, 1.000f, 1.00f);
+        if (key == "green")  return ImVec4(0.298f, 0.851f, 0.451f, 1.00f);
+        if (key == "red")    return ImVec4(1.000f, 0.361f, 0.424f, 1.00f);
+    }
+    return ImVec4(1.000f, 0.804f, 0.235f, 1.00f);
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 3) {
         std::cerr << "Usage: are-you-sure \"<Message>\" \"<command>\"" << std::endl;
@@ -144,6 +157,17 @@ int main(int argc, char* argv[]) {
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
 
+    const ImVec4 accent = read_accent_color();
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowRounding = 0.0f;
+    style.FrameRounding = 6.0f;
+    style.WindowPadding = ImVec2(24.0f, 20.0f);
+    style.Colors[ImGuiCol_WindowBg]      = ImVec4(0.086f, 0.090f, 0.110f, 1.00f); // #16171C
+    style.Colors[ImGuiCol_ChildBg]       = ImVec4(0.137f, 0.145f, 0.176f, 1.00f); // #23252D
+    style.Colors[ImGuiCol_Button]        = ImVec4(0.165f, 0.173f, 0.212f, 1.00f); // #2A2C36
+    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(accent.x * 0.34f, accent.y * 0.34f, accent.z * 0.34f, 1.00f);
+    style.Colors[ImGuiCol_ButtonActive]  = ImVec4(accent.x, accent.y, accent.z, 0.90f);
+
     SDL_GameController* controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (SDL_IsGameController(i)) {
@@ -167,6 +191,10 @@ int main(int argc, char* argv[]) {
             do {
                 ImGui_ImplSDL2_ProcessEvent(&event);
                 if (event.type == SDL_QUIT) {
+                    running = false;
+                } else if (event.type == SDL_CONTROLLERBUTTONDOWN && event.cbutton.button == SDL_CONTROLLER_BUTTON_B) {
+                    running = false;
+                } else if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE) {
                     running = false;
                 }
             } while (SDL_PollEvent(&event));
@@ -215,6 +243,8 @@ int main(int argc, char* argv[]) {
 
             ImGui::SameLine(0.0f, spacing);
 
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(accent.x, accent.y, accent.z, 0.90f));
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.06f, 0.06f, 0.08f, 1.00f));
             if (ImGui::Button(tr.accept, ImVec2(buttonWidth, buttonHeight))) {
                 errorOutput = ExecuteCommand(command, exitCode);
 
@@ -224,6 +254,7 @@ int main(int argc, char* argv[]) {
                     running = false;
                 }
             }
+            ImGui::PopStyleColor(2);
         }
         else if (state == AppState::Error) {
             float buttonWidth = 140.0f;
@@ -255,7 +286,7 @@ int main(int argc, char* argv[]) {
         ImGui::End();
 
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+        SDL_SetRenderDrawColor(renderer, 22, 23, 28, 255);
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
         SDL_RenderPresent(renderer);

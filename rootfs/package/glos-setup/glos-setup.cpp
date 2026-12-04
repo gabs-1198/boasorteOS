@@ -199,7 +199,28 @@ int main(int argc, char* argv[]) {
 
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
-    ImGui::GetStyle().FontScaleMain = 1.25;
+    ImVec4 accent(1.000f, 0.804f, 0.235f, 1.00f);
+    {
+        std::ifstream tf("/etc/player-flags/theme_color");
+        std::string key;
+        if (tf.is_open() && (tf >> key)) {
+            if (key == "white")       accent = ImVec4(0.961f, 0.965f, 0.980f, 1.00f);
+            else if (key == "purple") accent = ImVec4(0.702f, 0.533f, 1.000f, 1.00f);
+            else if (key == "blue")   accent = ImVec4(0.302f, 0.651f, 1.000f, 1.00f);
+            else if (key == "green")  accent = ImVec4(0.298f, 0.851f, 0.451f, 1.00f);
+            else if (key == "red")    accent = ImVec4(1.000f, 0.361f, 0.424f, 1.00f);
+        }
+    }
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.FontScaleMain = 1.25f;
+    style.WindowRounding = 0.0f;
+    style.FrameRounding = 6.0f;
+    style.WindowPadding = ImVec2(24.0f, 20.0f);
+    style.Colors[ImGuiCol_WindowBg]      = ImVec4(0.086f, 0.090f, 0.110f, 1.00f); // #16171C
+    style.Colors[ImGuiCol_FrameBg]       = ImVec4(0.165f, 0.173f, 0.212f, 1.00f); // #2A2C36
+    style.Colors[ImGuiCol_Button]        = ImVec4(0.165f, 0.173f, 0.212f, 1.00f);
+    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(accent.x * 0.34f, accent.y * 0.34f, accent.z * 0.34f, 1.00f);
+    style.Colors[ImGuiCol_ButtonActive]  = ImVec4(accent.x, accent.y, accent.z, 0.90f);
 
     SDL_GameController* controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
@@ -302,7 +323,7 @@ int main(int argc, char* argv[]) {
         ImGui::End();
 
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+        SDL_SetRenderDrawColor(renderer, 22, 23, 28, 255);
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
         SDL_RenderPresent(renderer);

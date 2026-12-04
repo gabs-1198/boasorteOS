@@ -40,6 +40,8 @@ struct SettingsStrings {
     const char* lbl_not_mounted;
     const char* lbl_gb_free;
     const char* btn_exit;
+    const char* lbl_theme_color;
+    const char* color_names[6]; // yellow, white, purple, blue, green, red
 };
 
 static const std::array<SettingsStrings, 10> kStrings = {{
@@ -51,7 +53,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"音频设置", u8"主音量", u8"全局静音", u8"扬声器", u8"耳机",
         u8"USB", u8"文件传输 (MTP)", u8"网络", u8"网络: 请共享电脑的网络连接", u8"网络: %s",
         u8"系统信息", u8"CPU 温度: %s   |   内存: %s", u8"未挂载", u8"%.2f / %.2f GB 可用",
-        u8"退出应用"
+        u8"退出应用",
+        u8"主题颜色", {u8"黄色", u8"白色", u8"紫色", u8"蓝色", u8"绿色", u8"红色"}
     },
     {
         "es", u8"Español",
@@ -61,7 +64,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Ajustes de Audio", u8"Volumen Principal", u8"Silencio Global", u8"Altavoz", u8"Auriculares",
         u8"USB", u8"Archivos (MTP)", u8"Red", u8"Internet: comparte la conexión del PC", u8"Internet: %s",
         u8"Información del Sistema", u8"Temp CPU: %s   |   RAM: %s", u8"No montado", u8"%.2f / %.2f GB libres",
-        u8"Salir"
+        u8"Salir",
+        u8"Color del Tema", {u8"Amarillo", u8"Blanco", u8"Morado", u8"Azul", u8"Verde", u8"Rojo"}
     },
     {
         "en", u8"English",
@@ -71,7 +75,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Audio Settings", u8"Master Volume", u8"Global Mute", u8"Speaker", u8"Headphones",
         u8"USB", u8"Files (MTP)", u8"Network", u8"Internet: share the PC's connection", u8"Internet: %s",
         u8"System Info", u8"CPU Temp: %s   |   RAM: %s", u8"Not mounted", u8"%.2f / %.2f GB free",
-        u8"Exit Application"
+        u8"Exit Application",
+        u8"Theme Color", {u8"Yellow", u8"White", u8"Purple", u8"Blue", u8"Green", u8"Red"}
     },
     {
         "fr", u8"Français",
@@ -81,7 +86,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Paramètres Audio", u8"Volume Principal", u8"Muet Global", u8"Haut-parleur", u8"Écouteurs",
         u8"USB", u8"Fichiers (MTP)", u8"Réseau", u8"Internet : partagez la connexion du PC", u8"Internet : %s",
         u8"Infos Système", u8"Temp CPU : %s   |   RAM : %s", u8"Non monté", u8"%.2f / %.2f Go libres",
-        u8"Quitter"
+        u8"Quitter",
+        u8"Couleur du Thème", {u8"Jaune", u8"Blanc", u8"Violet", u8"Bleu", u8"Vert", u8"Rouge"}
     },
     {
         "pt", u8"Português",
@@ -91,7 +97,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Configurações de Áudio", u8"Volume Principal", u8"Mudo Global", u8"Alto-falante", u8"Fones de Ouvido",
         u8"USB", u8"Arquivos (MTP)", u8"Rede", u8"Internet: compartilhe a conexão do PC", u8"Internet: %s",
         u8"Informações do Sistema", u8"Temp CPU: %s   |   RAM: %s", u8"Não montado", u8"%.2f / %.2f GB livres",
-        u8"Sair"
+        u8"Sair",
+        u8"Cor do Design", {u8"Amarelo", u8"Branco", u8"Roxo", u8"Azul", u8"Verde", u8"Vermelho"}
     },
     {
         "ru", u8"Русский",
@@ -101,7 +108,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Настройки звука", u8"Общая громкость", u8"Без звука", u8"Динамик", u8"Наушники",
         u8"USB", u8"Файлы (MTP)", u8"Сеть", u8"Интернет: раздайте сеть с ПК", u8"Интернет: %s",
         u8"О системе", u8"Темп. CPU: %s   |   ОЗУ: %s", u8"Не смонтировано", u8"%.2f / %.2f ГБ свободно",
-        u8"Выход"
+        u8"Выход",
+        u8"Цвет темы", {u8"Жёлтый", u8"Белый", u8"Фиолет.", u8"Синий", u8"Зелёный", u8"Красный"}
     },
     {
         "id", u8"Bahasa Indonesia",
@@ -111,7 +119,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Pengaturan Audio", u8"Volume Utama", u8"Bisukan Semua", u8"Speaker", u8"Headphone",
         u8"USB", u8"Berkas (MTP)", u8"Jaringan", u8"Internet: bagikan koneksi PC", u8"Internet: %s",
         u8"Info Sistem", u8"Suhu CPU: %s   |   RAM: %s", u8"Tidak terpasang", u8"%.2f / %.2f GB bebas",
-        u8"Keluar"
+        u8"Keluar",
+        u8"Warna Tema", {u8"Kuning", u8"Putih", u8"Ungu", u8"Biru", u8"Hijau", u8"Merah"}
     },
     {
         "de", u8"Deutsch",
@@ -121,7 +130,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Audioeinstellungen", u8"Gesamtlautstärke", u8"Stummschalten", u8"Lautsprecher", u8"Kopfhörer",
         u8"USB", u8"Dateien (MTP)", u8"Netzwerk", u8"Internet: PC-Verbindung teilen", u8"Internet: %s",
         u8"Systeminfo", u8"CPU-Temp: %s   |   RAM: %s", u8"Nicht eingehängt", u8"%.2f / %.2f GB frei",
-        u8"Beenden"
+        u8"Beenden",
+        u8"Designfarbe", {u8"Gelb", u8"Weiß", u8"Lila", u8"Blau", u8"Grün", u8"Rot"}
     },
     {
         "ja", u8"日本語",
@@ -131,7 +141,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"オーディオ設定", u8"マスター音量", u8"全体ミュート", u8"スピーカー", u8"ヘッドホン",
         u8"USB", u8"ファイル (MTP)", u8"ネットワーク", u8"インターネット: PCの接続を共有", u8"インターネット: %s",
         u8"システム情報", u8"CPU温度: %s   |   RAM: %s", u8"未マウント", u8"%.2f / %.2f GB 空き",
-        u8"終了"
+        u8"終了",
+        u8"テーマカラー", {u8"黄", u8"白", u8"紫", u8"青", u8"緑", u8"赤"}
     },
     {
         "sw", u8"Kiswahili",
@@ -141,7 +152,8 @@ static const std::array<SettingsStrings, 10> kStrings = {{
         u8"Mipangilio ya Sauti", u8"Sauti Kuu", u8"Nyamazisha", u8"Spika", u8"Vipokea Sauti",
         u8"USB", u8"Faili (MTP)", u8"Mtandao", u8"Intaneti: shiriki muunganisho wa PC", u8"Intaneti: %s",
         u8"Taarifa za Mfumo", u8"Joto la CPU: %s   |   RAM: %s", u8"Haijapachikwa", u8"%.2f / %.2f GB wazi",
-        u8"Toka"
+        u8"Toka",
+        u8"Rangi ya Mandhari", {u8"Njano", u8"Nyeupe", u8"Zambarau", u8"Bluu", u8"Kijani", u8"Nyekundu"}
     }
 }};
 
@@ -159,6 +171,52 @@ int get_saved_language_index() {
 void set_saved_language(const char* code) {
     std::string cmd = std::string("/usr/local/bin/language.sh set ") + code;
     std::system(cmd.c_str());
+}
+
+struct ThemeColorOption {
+    const char* key;
+    ImVec4 accent;
+};
+
+static const std::array<ThemeColorOption, 6> kThemeColors = {{
+    {"yellow", ImVec4(1.000f, 0.804f, 0.235f, 1.00f)}, // #FFCD3C
+    {"white",  ImVec4(0.961f, 0.965f, 0.980f, 1.00f)}, // #F5F6FA
+    {"purple", ImVec4(0.702f, 0.533f, 1.000f, 1.00f)}, // #B388FF
+    {"blue",   ImVec4(0.302f, 0.651f, 1.000f, 1.00f)}, // #4DA6FF
+    {"green",  ImVec4(0.298f, 0.851f, 0.451f, 1.00f)}, // #4CD973
+    {"red",    ImVec4(1.000f, 0.361f, 0.424f, 1.00f)}  // #FF5C6C
+}};
+
+int get_saved_theme_color_index() {
+    std::ifstream file("/etc/player-flags/theme_color");
+    std::string key;
+    if (file.is_open() && (file >> key)) {
+        for (size_t i = 0; i < kThemeColors.size(); ++i) {
+            if (key == kThemeColors[i].key) return static_cast<int>(i);
+        }
+    }
+    return 0; // yellow
+}
+
+void set_saved_theme_color(int idx) {
+    if (idx < 0 || idx >= static_cast<int>(kThemeColors.size())) return;
+    std::ofstream file("/etc/player-flags/theme_color");
+    if (file.is_open()) {
+        file << kThemeColors[idx].key << "\n";
+    }
+}
+
+void apply_theme_accent(ImGuiStyle& style, int idx) {
+    const ImVec4& ac = kThemeColors[(idx >= 0 && idx < static_cast<int>(kThemeColors.size())) ? idx : 0].accent;
+    style.Colors[ImGuiCol_SliderGrab]       = ac;
+    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(std::min(1.0f, ac.x + 0.15f), std::min(1.0f, ac.y + 0.15f), std::min(1.0f, ac.z + 0.15f), 1.0f);
+    style.Colors[ImGuiCol_CheckMark]        = ac;
+    style.Colors[ImGuiCol_PlotHistogram]    = ac;
+    style.Colors[ImGuiCol_ButtonActive]     = ImVec4(ac.x, ac.y, ac.z, 0.85f);
+    style.Colors[ImGuiCol_TabSelected]      = ImVec4(ac.x, ac.y, ac.z, 0.90f);
+    style.Colors[ImGuiCol_FrameBgActive]    = ImVec4(ac.x * 0.35f, ac.y * 0.35f, ac.z * 0.35f, 1.00f);
+    style.Colors[ImGuiCol_ButtonHovered]    = ImVec4(ac.x * 0.34f, ac.y * 0.34f, ac.z * 0.34f, 1.00f);
+    style.Colors[ImGuiCol_TabHovered]       = ImVec4(ac.x * 0.34f, ac.y * 0.34f, ac.z * 0.34f, 1.00f);
 }
 
 const char* ALSA_MIXER_NAME = "Headphone";
@@ -403,17 +461,24 @@ int main(int argc, char* argv[]) {
     style.WindowRounding = 0.0f;
     style.FrameRounding = 6.0f;
     style.GrabRounding = 6.0f;
-    style.ItemSpacing = ImVec2(10.0f, 8.0f);
-    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.09f, 0.09f, 0.11f, 1.00f);
-    style.Colors[ImGuiCol_FrameBg] = ImVec4(0.18f, 0.18f, 0.21f, 1.00f);
-    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.28f, 0.28f, 0.32f, 1.00f);
-    style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.35f, 0.32f, 0.18f, 1.00f);
-    style.Colors[ImGuiCol_SliderGrab] = ImVec4(1.00f, 0.80f, 0.24f, 1.00f);
-    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(1.00f, 0.88f, 0.45f, 1.00f);
-    style.Colors[ImGuiCol_CheckMark] = ImVec4(1.00f, 0.80f, 0.24f, 1.00f);
-    style.Colors[ImGuiCol_Button] = ImVec4(0.22f, 0.22f, 0.26f, 1.00f);
-    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.34f, 0.30f, 0.16f, 1.00f);
-    style.Colors[ImGuiCol_ButtonActive] = ImVec4(1.00f, 0.80f, 0.24f, 0.85f);
+    style.TabRounding = 6.0f;
+    style.WindowPadding = ImVec2(18.0f, 14.0f);
+    style.ItemSpacing = ImVec2(10.0f, 10.0f);
+    style.Colors[ImGuiCol_WindowBg]       = ImVec4(0.086f, 0.090f, 0.110f, 1.00f); // #16171C
+    style.Colors[ImGuiCol_ChildBg]        = ImVec4(0.137f, 0.145f, 0.176f, 1.00f); // #23252D
+    style.Colors[ImGuiCol_FrameBg]        = ImVec4(0.165f, 0.173f, 0.212f, 1.00f); // #2A2C36
+    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.24f,  0.25f,  0.30f,  1.00f);
+    style.Colors[ImGuiCol_FrameBgActive]  = ImVec4(0.35f,  0.30f,  0.14f,  1.00f);
+    style.Colors[ImGuiCol_SliderGrab]     = ImVec4(1.00f,  0.804f, 0.235f, 1.00f); // #FFCD3C
+    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(1.00f, 0.88f, 0.45f,  1.00f);
+    style.Colors[ImGuiCol_CheckMark]      = ImVec4(1.00f,  0.804f, 0.235f, 1.00f);
+    style.Colors[ImGuiCol_PlotHistogram]  = ImVec4(1.00f,  0.804f, 0.235f, 1.00f);
+    style.Colors[ImGuiCol_Button]         = ImVec4(0.165f, 0.173f, 0.212f, 1.00f);
+    style.Colors[ImGuiCol_ButtonHovered]  = ImVec4(0.34f,  0.30f,  0.16f,  1.00f);
+    style.Colors[ImGuiCol_ButtonActive]   = ImVec4(1.00f,  0.804f, 0.235f, 0.85f);
+    style.Colors[ImGuiCol_Tab]            = ImVec4(0.165f, 0.173f, 0.212f, 1.00f);
+    style.Colors[ImGuiCol_TabHovered]     = ImVec4(0.34f,  0.30f,  0.16f,  1.00f);
+    style.Colors[ImGuiCol_TabSelected]    = ImVec4(1.00f,  0.804f, 0.235f, 0.90f);
 
     SDL_GameController* controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
@@ -425,6 +490,8 @@ int main(int argc, char* argv[]) {
 
     // Settings Values
     int lang_idx = get_saved_language_index();
+    int theme_idx = get_saved_theme_color_index();
+    apply_theme_accent(style, theme_idx);
     bool usb_network = get_usb_network();
     int max_brightness = get_max_brightness();
     int display_brightness = get_brightness();
@@ -433,18 +500,52 @@ int main(int argc, char* argv[]) {
     bool audio_headphones = get_audio_headphones();
 
 
+    int active_tab = 0; // 0: Language, 1: Display & Audio, 2: USB & Network, 3: System Info
+    Uint32 last_sysinfo_ms = 0;
+    std::string cached_cpu_ram, cached_home, cached_tf2, cached_usb_ip;
+
     bool running = true;
     while (running) {
         SDL_Event event;
 
-        // Refresh every second when USB network is active or to keep System Info live
         if (SDL_WaitEventTimeout(&event, 1000)) {
             do {
                 ImGui_ImplSDL2_ProcessEvent(&event);
                 if (event.type == SDL_QUIT) {
                     running = false;
+                } else if (event.type == SDL_CONTROLLERBUTTONDOWN) {
+                    if (event.cbutton.button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) {
+                        active_tab = (active_tab + 3) % 4;
+                    } else if (event.cbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) {
+                        active_tab = (active_tab + 1) % 4;
+                    } else if (event.cbutton.button == SDL_CONTROLLER_BUTTON_B) {
+                        running = false;
+                    }
+                } else if (event.type == SDL_KEYDOWN && !event.key.repeat) {
+                    if (event.key.keysym.sym == SDLK_ESCAPE) {
+                        running = false;
+                    } else if (event.key.keysym.sym == SDLK_PAGEUP) {
+                        active_tab = (active_tab + 3) % 4;
+                    } else if (event.key.keysym.sym == SDLK_PAGEDOWN) {
+                        active_tab = (active_tab + 1) % 4;
+                    }
                 }
             } while (SDL_PollEvent(&event));
+        }
+
+        // Lazy-refresh sysinfo/network only when the corresponding tab is visible
+        Uint32 now_ms = SDL_GetTicks();
+        if (last_sysinfo_ms == 0 || (now_ms - last_sysinfo_ms) >= 1000) {
+            if (active_tab == 3) {
+                const SettingsStrings& tr_cur = kStrings[lang_idx];
+                cached_cpu_ram = get_cpu_temp_str() + "   |   " + get_ram_usage_str();
+                cached_home = get_storage_free_str("/home/player", tr_cur);
+                cached_tf2  = get_storage_free_str("/media/external", tr_cur);
+                last_sysinfo_ms = now_ms;
+            } else if (active_tab == 2 && usb_network) {
+                cached_usb_ip = get_usb_address();
+                last_sysinfo_ms = now_ms;
+            }
         }
 
         ImGui_ImplSDLRenderer2_NewFrame();
@@ -459,89 +560,134 @@ int main(int argc, char* argv[]) {
 
         const SettingsStrings& tr = kStrings[lang_idx];
 
+        const ImVec4& accent = kThemeColors[theme_idx].accent;
+
         ImGui::Begin("Settings", nullptr, window_flags);
-        ImGui::Text("%s", tr.title);
+        ImGui::TextColored(accent, "%s", tr.title);
+        ImGui::Spacing();
+
+        // Compact 4-tab bar navigable with L1/R1 or D-Pad
+        const char* tab_names[4] = {tr.sec_language, tr.sec_audio, tr.sec_usb, tr.sec_sysinfo};
+        float tab_w = (io.DisplaySize.x - 36.0f - 24.0f) * 0.25f;
+        for (int t = 0; t < 4; ++t) {
+            if (t > 0) ImGui::SameLine();
+            bool sel = (active_tab == t);
+            if (sel) {
+                ImGui::PushStyleColor(ImGuiCol_Button, accent);
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.06f, 0.06f, 0.08f, 1.00f));
+            }
+            if (ImGui::Button(tab_names[t], ImVec2(tab_w, 34.0f))) {
+                active_tab = t;
+                last_sysinfo_ms = 0;
+            }
+            if (sel) ImGui::PopStyleColor(2);
+        }
         ImGui::Separator();
         ImGui::Spacing();
 
-        section_headear(tr.sec_language);
-        if (ImGui::BeginCombo(tr.lbl_language, tr.display_name)) {
-            for (int i = 0; i < static_cast<int>(kStrings.size()); ++i) {
-                const bool is_selected = (lang_idx == i);
-                if (ImGui::Selectable(kStrings[i].display_name, is_selected)) {
-                    lang_idx = i;
-                    set_saved_language(kStrings[i].code);
+        if (active_tab == 0) {
+            section_headear(tr.sec_language);
+            if (ImGui::BeginCombo(tr.lbl_language, tr.display_name)) {
+                for (int i = 0; i < static_cast<int>(kStrings.size()); ++i) {
+                    const bool is_selected = (lang_idx == i);
+                    if (ImGui::Selectable(kStrings[i].display_name, is_selected)) {
+                        lang_idx = i;
+                        set_saved_language(kStrings[i].code);
+                    }
+                    if (is_selected) ImGui::SetItemDefaultFocus();
                 }
-                if (is_selected) {
-                    ImGui::SetItemDefaultFocus();
+                ImGui::EndCombo();
+            }
+
+            ImGui::Spacing();
+            section_headear(tr.lbl_theme_color);
+            float swatch_w = (io.DisplaySize.x - 36.0f - 20.0f) / 3.0f;
+            for (int c = 0; c < static_cast<int>(kThemeColors.size()); ++c) {
+                if (c % 3 != 0) ImGui::SameLine();
+                bool is_cur = (theme_idx == c);
+                ImGui::PushID(c);
+                if (is_cur) {
+                    ImGui::PushStyleColor(ImGuiCol_Button, kThemeColors[c].accent);
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.06f, 0.06f, 0.08f, 1.00f));
+                } else {
+                    ImGui::PushStyleColor(ImGuiCol_Text, kThemeColors[c].accent);
+                }
+                if (ImGui::Button(tr.color_names[c], ImVec2(swatch_w, 40.0f))) {
+                    theme_idx = c;
+                    set_saved_theme_color(c);
+                    apply_theme_accent(style, c);
+                }
+                ImGui::PopStyleColor(is_cur ? 2 : 1);
+                ImGui::PopID();
+            }
+        } else if (active_tab == 1) {
+            section_headear(tr.sec_display);
+            if (ImGui::SliderInt(tr.lbl_brightness, &display_brightness, 1, max_brightness)) {
+                set_brightness(display_brightness);
+            }
+            ImGui::Spacing();
+            section_headear(tr.sec_audio);
+            if (ImGui::SliderInt(tr.lbl_volume, &current_volume, 0, 100)) {
+                set_alsa_volume(current_volume);
+                if (current_mute && current_volume > 0) {
+                    current_mute = false;
+                    set_alsa_mute(current_mute);
                 }
             }
-            ImGui::EndCombo();
-        }
-
-        section_headear(tr.sec_display);
-        if (ImGui::SliderInt(tr.lbl_brightness, &display_brightness, 1, max_brightness)) {
-            set_brightness(display_brightness);
-        }
-
-        section_headear(tr.sec_audio);
-        if (ImGui::SliderInt(tr.lbl_volume, &current_volume, 0, 100)) {
-            set_alsa_volume(current_volume);
-
-            if (current_mute && current_volume > 0) {
-                current_mute = false;
+            if (ImGui::Checkbox(tr.lbl_mute, &current_mute)) {
                 set_alsa_mute(current_mute);
             }
-        }
-
-        if (ImGui::Checkbox(tr.lbl_mute, &current_mute)) {
-            set_alsa_mute(current_mute);
-        }
-        ImGui::SameLine();
-        if (ImGui::RadioButton(tr.lbl_speaker, !audio_headphones) && audio_headphones) {
-            audio_headphones = false;
-            set_audio_headphones(false);
-        }
-        ImGui::SameLine();
-        if (ImGui::RadioButton(tr.lbl_headphones, audio_headphones) && !audio_headphones) {
-            audio_headphones = true;
-            set_audio_headphones(true);
-        }
-
-        section_headear(tr.sec_usb);
-        if (ImGui::RadioButton(tr.lbl_mtp, !usb_network) && usb_network) {
-            usb_network = false;
-            set_usb_network(false);
-        }
-        ImGui::SameLine();
-        if (ImGui::RadioButton(tr.lbl_network, usb_network) && !usb_network) {
-            usb_network = true;
-            set_usb_network(true);
-        }
-        if (usb_network) {
-            ImGui::Text("SSH: root@192.168.36.1");
-            std::string address = get_usb_address();
-            if (address.empty()) {
-                ImGui::Text("%s", tr.lbl_internet_share);
-            } else {
-                ImGui::Text(tr.lbl_internet_ip, address.c_str());
+            ImGui::SameLine();
+            if (ImGui::RadioButton(tr.lbl_speaker, !audio_headphones) && audio_headphones) {
+                audio_headphones = false;
+                set_audio_headphones(false);
             }
+            ImGui::SameLine();
+            if (ImGui::RadioButton(tr.lbl_headphones, audio_headphones) && !audio_headphones) {
+                audio_headphones = true;
+                set_audio_headphones(true);
+            }
+        } else if (active_tab == 2) {
+            section_headear(tr.sec_usb);
+            if (ImGui::RadioButton(tr.lbl_mtp, !usb_network) && usb_network) {
+                usb_network = false;
+                set_usb_network(false);
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton(tr.lbl_network, usb_network) && !usb_network) {
+                usb_network = true;
+                set_usb_network(true);
+                last_sysinfo_ms = 0;
+            }
+            if (usb_network) {
+                ImGui::Spacing();
+                ImGui::Text("SSH: root@192.168.36.1");
+                if (cached_usb_ip.empty()) {
+                    ImGui::Text("%s", tr.lbl_internet_share);
+                } else {
+                    ImGui::Text(tr.lbl_internet_ip, cached_usb_ip.c_str());
+                }
+            }
+        } else if (active_tab == 3) {
+            section_headear(tr.sec_sysinfo);
+            ImGui::Text("%s", cached_cpu_ram.c_str());
+            ImGui::Spacing();
+            ImGui::Text("HOME: %s", cached_home.c_str());
+            ImGui::Text("TF-2: %s", cached_tf2.c_str());
         }
 
-        section_headear(tr.sec_sysinfo);
-        ImGui::Text(tr.lbl_cpu_ram, get_cpu_temp_str().c_str(), get_ram_usage_str().c_str());
-        ImGui::Text("HOME: %s", get_storage_free_str("/home/player", tr).c_str());
-        ImGui::Text("TF-2: %s", get_storage_free_str("/media/external", tr).c_str());
-
-        ImGui::Spacing();
-        if (ImGui::Button(tr.btn_exit)) {
+        ImGui::SetCursorPosY(io.DisplaySize.y - 54.0f);
+        ImGui::Separator();
+        ImGui::TextDisabled("[L/R] Tabs   [B] %s", tr.btn_exit);
+        ImGui::SameLine(io.DisplaySize.x - 160.0f);
+        if (ImGui::Button(tr.btn_exit, ImVec2(142.0f, 32.0f))) {
             running = false;
         }
 
         ImGui::End();
 
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, 45, 45, 45, 255);
+        SDL_SetRenderDrawColor(renderer, 22, 23, 28, 255);
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
         SDL_RenderPresent(renderer);
