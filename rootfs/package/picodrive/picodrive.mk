@@ -1,0 +1,43 @@
+################################################################################
+#
+# picodrive
+#
+################################################################################
+
+PICODRIVE_VERSION = v2.04
+PICODRIVE_SITE = https://github.com/notaz/picodrive.git
+PICODRIVE_SITE_METHOD = git
+PICODRIVE_GIT_SUBMODULES = YES
+PICODRIVE_LICENSE = MAME-like / GPL-2.0
+PICODRIVE_LICENSE_FILES = COPYING
+PICODRIVE_DEPENDENCIES = zlib libpng
+
+ifeq ($(BR2_PACKAGE_SDL2),y)
+PICODRIVE_DEPENDENCIES += sdl2
+PICODRIVE_CONF_OPTS += --with-sdl2=yes
+else ifeq ($(BR2_PACKAGE_SDL),y)
+PICODRIVE_DEPENDENCIES += sdl
+endif
+
+define PICODRIVE_CONFIGURE_CMDS
+	(cd $(@D); \
+		$(TARGET_CONFIGURE_OPTS) \
+		./configure \
+			--platform=generic \
+			$(PICODRIVE_CONF_OPTS) \
+	)
+endef
+
+define PICODRIVE_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) \
+		CC="$(TARGET_CC)" \
+		CXX="$(TARGET_CXX)" \
+		AS="$(TARGET_AS)" \
+		LD="$(TARGET_LD)"
+endef
+
+define PICODRIVE_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/PicoDrive $(TARGET_DIR)/usr/bin/PicoDrive
+endef
+
+$(eval $(generic-package))

@@ -1,0 +1,11 @@
+config BR2_PACKAGE_MEDNAFEN
+	bool "mednafen"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_ZLIB
+	help
+	  Mednafen is a portable, command-line multi-system emulator
+	  using SDL2 (NES, SNES, GB/GBC, GBA, PC Engine, etc.).
+
+	  https://mednafen.github.io/

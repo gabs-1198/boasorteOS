@@ -1,0 +1,11 @@
+config BR2_PACKAGE_PICODRIVE
+	bool "picodrive"
+	depends on BR2_PACKAGE_SDL2 || BR2_PACKAGE_SDL
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_LIBPNG
+	help
+	  PicoDrive is a fast Mega Drive / Genesis, Sega CD, 32X,
+	  Master System, and Game Gear emulator with ARM assembly
+	  optimizations.
+
+	  https://github.com/notaz/picodrive

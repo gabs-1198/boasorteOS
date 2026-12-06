@@ -11,4 +11,7 @@ source "../package/evsieve/Config.in"
 source "../package/credits/Config.in"
 source "../package/glos-setup/Config.in"
 source "../package/dsperate/Config.in"
+source "../package/picodrive/Config.in"
+source "../package/mgba/Config.in"
+source "../package/mednafen/Config.in"
 endmenu

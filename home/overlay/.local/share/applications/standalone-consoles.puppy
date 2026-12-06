@@ -1,0 +1,74 @@
+# Consoles Nintendo e Sega rodando com emuladores diretos (sem RetroArch).
+# Este arquivo sobrescreve as entradas padrão do sistema pelo mesmo NAME=.
+
+[ARCHIVE]
+NAME=Game Boy Advance
+DESCRIPTION=GBA (mGBA Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/gba;/media/external/roms/gba
+ENTRY_EXTENSIONS=gba;zip;7z
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;/media/external/roms/gba/icons
+DEFAULT_ICON=/usr/share/icons/gba.png
+COMMAND=mgba-sdl -f %s
+
+[ARCHIVE]
+NAME=Game Boy (Color)
+DESCRIPTION=Game Boy / Game Boy Color (mGBA Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/gbc;/home/player/roms/gb;/media/external/roms/gbc;/media/external/roms/gb
+ENTRY_EXTENSIONS=gb;gbc;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/gbc/icons;/home/player/roms/gb/icons;/media/external/roms/gbc/icons;/media/external/roms/gb/icons
+DEFAULT_ICON=/usr/share/icons/gbc.png
+COMMAND=mgba-sdl -f %s
+
+[ARCHIVE]
+NAME=Nintendo Entertainment System
+DESCRIPTION=NES (Mednafen Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/nes;/media/external/roms/nes
+ENTRY_EXTENSIONS=nes;fds;unf;unif;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/nes/icons;/media/external/roms/nes/icons
+DEFAULT_ICON=/usr/share/icons/nes.png
+COMMAND=mednafen -force_module nes -fs 1 %s
+
+[ARCHIVE]
+NAME=Super Nintendo
+DESCRIPTION=SNES (Mednafen Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/snes;/media/external/roms/snes
+ENTRY_EXTENSIONS=sfc;smc;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/snes/icons;/media/external/roms/snes/icons
+DEFAULT_ICON=/usr/share/icons/snes.png
+COMMAND=mednafen -force_module snes -fs 1 %s
+
+[ARCHIVE]
+NAME=Sega Genesis
+DESCRIPTION=Mega Drive / Genesis (PicoDrive Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/genesis;/media/external/roms/genesis
+ENTRY_EXTENSIONS=md;smd;gen;bin;32x;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/genesis/icons;/media/external/roms/genesis/icons
+DEFAULT_ICON=/usr/share/icons/genesis.png
+COMMAND=PicoDrive %s
+
+[ARCHIVE]
+NAME=Sega Master System
+DESCRIPTION=Master System (PicoDrive Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/sms;/media/external/roms/sms
+ENTRY_EXTENSIONS=sms;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/sms/icons;/media/external/roms/sms/icons
+DEFAULT_ICON=/usr/share/icons/sms.png
+COMMAND=PicoDrive %s
+
+[ARCHIVE]
+NAME=Sega Game Gear
+DESCRIPTION=Game Gear (PicoDrive Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/gg;/media/external/roms/gg
+ENTRY_EXTENSIONS=gg;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/gg/icons;/media/external/roms/gg/icons
+DEFAULT_ICON=/usr/share/icons/gg.png
+COMMAND=PicoDrive %s
+
+[ARCHIVE]
+NAME=Sega CD
+DESCRIPTION=Sega CD / Mega CD (PicoDrive Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/segacd;/media/external/roms/segacd
+ENTRY_EXTENSIONS=cue;chd;iso
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/segacd/icons;/media/external/roms/segacd/icons
+DEFAULT_ICON=/usr/share/icons/segacd.png
+COMMAND=PicoDrive %s
