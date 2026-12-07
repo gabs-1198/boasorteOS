@@ -30,6 +30,10 @@ define PICODRIVE_CONFIGURE_CMDS
 endef
 
 define PICODRIVE_BUILD_CMDS
+	$(HOST_MAKE_ENV) $(MAKE) -C $(@D)/cpu/cyclone \
+		CC="$(HOSTCC)" \
+		CXX="$(HOSTCXX)" \
+		Cyclone.s
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) \
 		CC="$(TARGET_CC)" \
 		CXX="$(TARGET_CXX)" \
