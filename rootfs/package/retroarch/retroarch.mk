@@ -26,6 +26,7 @@ RETROARCH_CONFIG_OPTS = \
 	--disable-metal \
 	--disable-opengl1 \
 	--disable-builtinflac \
+	--disable-flac \
 	--disable-builtinmbedtls \
 	--disable-builtinzlib \
 	--disable-discord
