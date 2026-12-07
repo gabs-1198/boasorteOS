@@ -38,11 +38,11 @@ define PICODRIVE_BUILD_CMDS
 		CC="$(TARGET_CC)" \
 		CXX="$(TARGET_CXX)" \
 		AS="$(TARGET_AS)" \
-		LD="$(TARGET_LD)"
+		LD="$(TARGET_CC)"
 endef
 
 define PICODRIVE_INSTALL_TARGET_CMDS
-	$(INSTALL) -D -m 0755 $(@D)/PicoDrive $(TARGET_DIR)/usr/bin/PicoDrive
+	$(INSTALL) -D -m 0755 $(@D)/picodrive $(TARGET_DIR)/usr/bin/picodrive
 endef
 
 $(eval $(generic-package))

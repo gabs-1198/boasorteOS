@@ -44,7 +44,7 @@ ENTRY_DIRECTORIES=/home/player/roms/genesis;/media/external/roms/genesis
 ENTRY_EXTENSIONS=md;smd;gen;bin;32x;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/genesis/icons;/media/external/roms/genesis/icons
 DEFAULT_ICON=/usr/share/icons/genesis.png
-COMMAND=PicoDrive %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega Master System
@@ -53,7 +53,7 @@ ENTRY_DIRECTORIES=/home/player/roms/sms;/media/external/roms/sms
 ENTRY_EXTENSIONS=sms;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/sms/icons;/media/external/roms/sms/icons
 DEFAULT_ICON=/usr/share/icons/sms.png
-COMMAND=PicoDrive %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega Game Gear
@@ -62,7 +62,7 @@ ENTRY_DIRECTORIES=/home/player/roms/gg;/media/external/roms/gg
 ENTRY_EXTENSIONS=gg;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gg/icons;/media/external/roms/gg/icons
 DEFAULT_ICON=/usr/share/icons/gg.png
-COMMAND=PicoDrive %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega CD
@@ -71,4 +71,4 @@ ENTRY_DIRECTORIES=/home/player/roms/segacd;/media/external/roms/segacd
 ENTRY_EXTENSIONS=cue;chd;iso
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/segacd/icons;/media/external/roms/segacd/icons
 DEFAULT_ICON=/usr/share/icons/segacd.png
-COMMAND=PicoDrive %s
+COMMAND=picodrive %s
