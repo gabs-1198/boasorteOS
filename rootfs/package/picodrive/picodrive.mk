@@ -33,6 +33,7 @@ define PICODRIVE_BUILD_CMDS
 	$(HOST_MAKE_ENV) $(MAKE) -C $(@D)/cpu/cyclone \
 		CC="$(HOSTCC)" \
 		CXX="$(HOSTCXX)" \
+		CONFIG_FILE=../cyclone_config.h \
 		Cyclone.s
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) \
 		CC="$(TARGET_CC)" \
