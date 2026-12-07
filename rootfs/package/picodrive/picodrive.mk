@@ -14,17 +14,18 @@ PICODRIVE_DEPENDENCIES = zlib libpng
 
 ifeq ($(BR2_PACKAGE_SDL2),y)
 PICODRIVE_DEPENDENCIES += sdl2
-PICODRIVE_CONF_OPTS += --with-sdl2=yes
 else ifeq ($(BR2_PACKAGE_SDL),y)
 PICODRIVE_DEPENDENCIES += sdl
 endif
 
 define PICODRIVE_CONFIGURE_CMDS
 	(cd $(@D); \
+		PATH="$(STAGING_DIR)/usr/bin:$$PATH" \
 		$(TARGET_CONFIGURE_OPTS) \
 		./configure \
 			--platform=generic \
-			$(PICODRIVE_CONF_OPTS) \
+			--sound-drivers=sdl \
+			--with-zlib=yes \
 	)
 endef
 
