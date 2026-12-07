@@ -36,11 +36,36 @@ jobs:
           chmod +x build.sh
           ./build.sh
 
+      - name: Restore Buildroot cache (downloads + ccache)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            rootfs/dl
+            rootfs/ccache
+          key: buildroot-${{ hashFiles('rootfs/configs/goodluck_defconfig', 'rootfs/Dockerfile') }}-${{ github.run_id }}
+          restore-keys: |
+            buildroot-${{ hashFiles('rootfs/configs/goodluck_defconfig', 'rootfs/Dockerfile') }}-
+            buildroot-
+
       - name: Build Rootfs (Buildroot)
         run: |
+          mkdir -p rootfs/dl rootfs/ccache
           cd rootfs
           chmod +x scripts/configure.sh scripts/build.sh
           docker compose run --build --rm goodluck-builder bash -c "/src/scripts/configure.sh && /src/scripts/build.sh"
+
+      - name: Fix Buildroot cache permissions
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" rootfs/dl rootfs/ccache || true
+
+      - name: Upload Buildroot cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            rootfs/dl
+            rootfs/ccache
+          key: buildroot-${{ hashFiles('rootfs/configs/goodluck_defconfig', 'rootfs/Dockerfile') }}-${{ github.run_id }}
 
       - name: Free Disk Space Before Image Packaging
         run: |

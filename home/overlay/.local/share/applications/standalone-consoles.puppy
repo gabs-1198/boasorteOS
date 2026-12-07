@@ -8,7 +8,7 @@ ENTRY_DIRECTORIES=/home/player/roms/gba;/media/external/roms/gba
 ENTRY_EXTENSIONS=gba;zip;7z
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;/media/external/roms/gba/icons
 DEFAULT_ICON=/usr/share/icons/gba.png
-COMMAND=mgba-sdl -f %s
+COMMAND=mgba -f %s
 
 [ARCHIVE]
 NAME=Game Boy (Color)
@@ -17,7 +17,7 @@ ENTRY_DIRECTORIES=/home/player/roms/gbc;/home/player/roms/gb;/media/external/rom
 ENTRY_EXTENSIONS=gb;gbc;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gbc/icons;/home/player/roms/gb/icons;/media/external/roms/gbc/icons;/media/external/roms/gb/icons
 DEFAULT_ICON=/usr/share/icons/gbc.png
-COMMAND=mgba-sdl -f %s
+COMMAND=mgba -f %s
 
 [ARCHIVE]
 NAME=Nintendo Entertainment System
@@ -35,7 +35,7 @@ ENTRY_DIRECTORIES=/home/player/roms/snes;/media/external/roms/snes
 ENTRY_EXTENSIONS=sfc;smc;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/snes/icons;/media/external/roms/snes/icons
 DEFAULT_ICON=/usr/share/icons/snes.png
-COMMAND=mednafen -force_module snes -fs 1 %s
+COMMAND=mednafen -force_module snes_faust -fs 1 %s
 
 [ARCHIVE]
 NAME=Sega Genesis

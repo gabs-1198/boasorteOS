@@ -9,6 +9,8 @@ BR2_TOOLCHAIN_BUILDROOT_CXX=y
 BR2_GCC_ENABLE_OPENMP=y
 BR2_TARGET_OPTIMIZATION="-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard -ftree-vectorize"
 BR2_CCACHE=y
+BR2_CCACHE_DIR="/src/ccache"
+BR2_CCACHE_INITIAL_SETUP="--max-size=4G"
 BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_GOODLUCKOS_PATH)/board/my-device/patches"
 BR2_TARGET_GENERIC_HOSTNAME="goodluckOS"
 BR2_TARGET_GENERIC_ISSUE="Oh No! It's goodluckOS!"
