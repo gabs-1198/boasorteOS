@@ -11,9 +11,9 @@ O kernel é configurado e compilado usando Docker buildx (ou Podman). Entre no d
 
 A imagem de boot do kernel (`android_boot_*.img`) pode ser gravada manualmente em um cartão SD ou arquivo de imagem executando:
 ```
-sudo dd if=android_boot_a33.img bs=512 seek=172032 conv=notrunc status=progress of=/dev/sdX
+sudo dd if=android_boot_a33_panel1.img bs=512 seek=172032 conv=notrunc status=progress of=/dev/sdX
 ```
-*(Substitua `a33` por `a23` se o seu aparelho usar o SoC A23).*
+*(Substitua `a33` por `a23` e `panel1` por `panel2` conforme o SoC e o painel do seu aparelho. O script gera as 4 variantes em `kernel/out/`).*
 
 ### 2. O Rootfs
 O rootfs é configurado e compilado usando Buildroot em container. Entre no diretório `rootfs` e execute `start.sh` para construir e entrar no ambiente Buildroot.
@@ -22,7 +22,7 @@ Uma vez lá dentro, os seguintes comandos estão disponíveis:
 - `./scripts/busybox-menuconfig.sh`: Abre o configurador do BusyBox para personalizar o BusyBox.
 - `./scripts/configure.sh`: Aplica as configurações de `./configs/goodluck_defconfig` na sessão atual do Buildroot. Este script roda automaticamente ao entrar no container.
 - `./scripts/clean.sh`: Remove todos os artefatos de compilação.
-- `./scripts/build.sh`: Compila o rootfs. Se tiver sucesso, um arquivo `rootfs.tar` será gerado no diretório `output`.
+- `./scripts/build.sh`: Compila o rootfs. Se tiver sucesso, um arquivo `rootfs.tar` será gerado no diretório `rootfs/out/images/`.
 
 Um rootfs compilado pode ser instalado em um cartão SD existente montando a partição `linux`, apagando todo o conteúdo dela e extraindo `rootfs/out/images/rootfs.tar` dentro da partição vazia.
 
@@ -46,15 +46,13 @@ Execute `home/build.sh` para empacotar o conteúdo de `home/overlay` em `home/ou
 Assim como o rootfs, o home overlay também pode ser aplicado em um cartão SD existente montando a partição `HOME`, limpando os arquivos dentro do diretório e extraindo `home/out/home.tar`.
 
 ### 4. A Imagem Final
-A imagem final gravável só pode ser gerada após a criação do kernel e do rootfs.
+A imagem final base só pode ser gerada após a criação do kernel, do rootfs e do home overlay.
 Pré-requisitos:
-- O Kernel deve ter sido compilado e existir em `kernel/out/android_boot_*.img`
-- O rootfs deve ter sido compilado e existir em `rootfs/output/rootfs.tar`
-- Um dump do cartão microSD original do GA36-MB deve existir em `image/sdcard.img`. Apenas os primeiros 128 MB do cartão são necessários. Veja: [Fazendo dump do seu cartão microSD](#fazendo-dump-do-seu-cartão-microsd).
+- O Kernel deve ter sido compilado e existir em `kernel/out/android_boot_*.img` (as 4 variantes)
+- O rootfs deve ter sido compilado e existir em `rootfs/out/images/rootfs.tar`
+- O home overlay deve ter sido empacotado e existir em `home/out/home.tar`
 
-Entre no diretório `image` e execute `build.sh`.
-
-Essa imagem pode ser gravada diretamente em um cartão microSD e usada no slot TF1 para iniciar o boasorteOS.
+Entre no diretório `image` e execute `build.sh` para gerar as 4 imagens base (`image/out/goodluck_base_*.img`). Depois, use o [Adaptador de Imagem](docs/download.html) para combinar a imagem base com o dump de 128 MB do seu cartão original (`sdcard.img`), gerando a imagem final gravável no slot TF1.
 
 ## Fazendo dump do seu cartão microSD
 Para montar uma imagem completa e gravável, você precisa fornecer os primeiros 128 MB de dados do cartão microSD original que veio com o GA36-MB.

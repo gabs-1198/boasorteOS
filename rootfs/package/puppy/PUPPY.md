@@ -56,7 +56,7 @@ Para escanear automaticamente um diretório em busca de ROMs ou softwares e asso
 NAME=Game Boy Advance
 DESCRIPTION=GBA Games via RetroArch
 COMMAND=retroarch -L /usr/lib/libretro/mgba_libretro.so %s
-DEFAULT_ICON=/usr/share/puppy/assets/gba_icon.png
+DEFAULT_ICON=/usr/share/icons/gba.png
 ENTRY_DIRECTORIES=/home/player/roms/gba;
 ENTRY_EXTENSIONS=gba;zip;7z;
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;

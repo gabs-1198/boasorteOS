@@ -14,11 +14,14 @@ Um firmware customizado rápido, leve, moderno e otimizado em português para co
 
 Além de toda a base do **goodluckOS** (Mainline Linux 7.2.9, Lima GPU, ZRAM, Puppy, MTP/SSH via USB), este fork inclui:
 
-- **Launcher Puppy mais rápido ([puppy.cpp](rootfs/package/puppy/puppy.cpp))**:
+- **Launcher Puppy mais rápido e Hub Handheld 640x480 ([puppy.cpp](rootfs/package/puppy/puppy.cpp))**:
+  - Interface leve em 2 níveis (grade de consoles + lista com boxart) e seletor de cor do tema.
   - `TextCache` (cache LRU de texturas de texto) evitando re-renderização de fontes a cada quadro.
   - Salto rápido de 5 em 5 itens com **L / R** (`LB`/`RB` ou `PageUp`/`PageDown`).
   - Contador de posição no cabeçalho (`Categoria (atual/total)`) e indicador de bateria com estado de carregamento (`85% +`).
   - Iteração segura de diretórios em `~/.local/share/applications`.
+- **Emuladores Standalone Nintendo & Sega ([apps.puppy](rootfs/board/my-device/rootfs-overlay/usr/share/puppy/apps.puppy))**:
+  - **mGBA** (GB/GBC/GBA), **Mednafen** (NES/SNES) e **PicoDrive** (Mega Drive, Master System, Game Gear e Sega CD) integrados diretamente no launcher para menor latência e melhor desempenho.
 - **Menor latência no Gamepad ([ga36mb-gamepad.c](kernel/drivers/ga36mb-gamepad.c))**:
   - Intervalo de polling dos botões GPIO reduzido de `16 ms` (~62,5 Hz) para **`8 ms` (~125 Hz)**.
 - **System Settings completo ([system-settings.cpp](rootfs/package/system-settings/system-settings.cpp))**:

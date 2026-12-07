@@ -28,7 +28,7 @@ flowchart TB
         APPD["appctl (Supervisor FIFO + cgroups)"]
         PUPPY["Puppy Launcher (SDL2)<br/>+ TextCache / IconCache"]
         SETTINGS["System Settings (SDL2 + ImGui)"]
-        EMU["RetroArch / PPSSPP / Chocolate Doom"]
+        EMU["RetroArch / mGBA / Mednafen / PicoDrive / PPSSPP / Chocolate Doom"]
         TH["triggerhappy (Hotkeys FN)"]
         SLEEP["toggle-screen.sh (Freeze + evsieve)"]
         MTP["Serial ttyGS0 + MTP (umtprd) ou NCM (SSH)"]

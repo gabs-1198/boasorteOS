@@ -54,7 +54,7 @@ Em instalações limpas, a partição `HOME` começa pequena. Para usar todo o e
 
 ### Jogos
 - Copie as ROMs para `HOME/roms/<sistema>/` (no slot 1) ou para `roms/<sistema>/` na raiz de um cartão **FAT32/exFAT** no slot **TF-2** (`/media/external/roms/<sistema>/`).
-- Pastas padrão configuradas em [apps.puppy](rootfs/board/my-device/rootfs-overlay/usr/share/puppy/apps.puppy): `psx`, `psp`, `snes`, `nes`, `gba`, `gbc`, `genesis`, `sms`, `gg`, `segacd`, `dos`.
+- Pastas padrão configuradas em [apps.puppy](rootfs/board/my-device/rootfs-overlay/usr/share/puppy/apps.puppy): `psx`, `psp`, `snes`, `nes`, `gba`, `gbc`, `gb`, `genesis`, `sms`, `gg`, `segacd`, `dos`.
 - Capas opcionais em `.png`/`.jpg` vão em `roms/<sistema>/icons/` com o mesmo nome da ROM.
 
 ### Cores do RetroArch
@@ -72,6 +72,8 @@ Os saves do RetroArch ficam na partição `HOME` do cartão principal (mesmo par
 | :--- | :--- |
 | Saves nativos (cartucho / memory card) | `.config/retroarch/saves/` |
 | Save states | `.config/retroarch/states/` |
+
+> **Nota (emuladores standalone):** Os consoles Nintendo/Sega que rodam via **mGBA**, **Mednafen** ou **PicoDrive** armazenam seus saves e save states separadamente em `/home/player` (junto às ROMs ou em pastas próprias como `.mednafen/`), e não em `.config/retroarch/`.
 
 ---
 

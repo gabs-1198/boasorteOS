@@ -6,7 +6,7 @@ on:
       tag:
         description: 'Release tag (ex: v0.1.0)'
         required: false
-        default: 'v0.1.0-boasorte'
+        default: 'v0.1.4-boasorte'
   push:
     tags:
       - 'v*'

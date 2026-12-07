@@ -18,6 +18,10 @@ mkdir -p overlay/roms/genesis/icons
 mkdir -p overlay/roms/sms/icons
 mkdir -p overlay/roms/gg/icons
 mkdir -p overlay/roms/segacd/icons
+mkdir -p overlay/roms/dos/icons
+mkdir -p overlay/roms/psp/icons
+mkdir -p overlay/roms/doom/icons
+mkdir -p overlay/roms/nds/icons
 mkdir -p overlay/update
 mkdir -p overlay/.config/retroarch/cores
 

@@ -108,39 +108,39 @@ COMMAND=retroarch -L /usr/lib/libretro/pcsx_rearmed_libretro.so %s
 
 [ARCHIVE]
 NAME=Game Boy (Color)
-Description=Game Boy / Game Boy Color
-ENTRY_DIRECTORIES=/home/player/roms/gbc;/media/external/roms/gbc
-ENTRY_EXTENSIONS=gbc
-ENTRY_ICONS_DIRECTORIES=/home/player/roms/gbc/icons;/media/external/roms/gbc/icons
+Description=Game Boy / Game Boy Color (mGBA Standalone)
+ENTRY_DIRECTORIES=/home/player/roms/gbc;/home/player/roms/gb;/media/external/roms/gbc;/media/external/roms/gb
+ENTRY_EXTENSIONS=gb;gbc;zip
+ENTRY_ICONS_DIRECTORIES=/home/player/roms/gbc/icons;/home/player/roms/gb/icons;/media/external/roms/gbc/icons;/media/external/roms/gb/icons
 DEFAULT_ICON=/usr/share/icons/gbc.png
-COMMAND=retroarch -L /usr/lib/libretro/gambatte_libretro.so %s
+COMMAND=mgba -f %s
 
 [ARCHIVE]
 NAME=Super Nintendo
-Description=SNES (Super Nintendo Entertainment System)
+Description=SNES (Mednafen Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/snes;/media/external/roms/snes
-ENTRY_EXTENSIONS=sfc;smc;zip;7z
+ENTRY_EXTENSIONS=sfc;smc;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/snes/icons;/media/external/roms/snes/icons
 DEFAULT_ICON=/usr/share/icons/snes.png
-COMMAND=retroarch -L /usr/lib/libretro/snes9x2005_libretro.so %s
+COMMAND=mednafen -force_module snes_faust -video.driver softfb -sound.driver sdl -fs 1 %s
 
 [ARCHIVE]
 NAME=Game Boy Advance
-Description=GBA (Game Boy Advance)
+Description=GBA (mGBA Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/gba;/media/external/roms/gba
-ENTRY_EXTENSIONS=gba
+ENTRY_EXTENSIONS=gba;zip;7z
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gba/icons;/media/external/roms/gba/icons
 DEFAULT_ICON=/usr/share/icons/gba.png
-COMMAND=retroarch -L /usr/lib/libretro/mgba_libretro.so %s
+COMMAND=mgba -f %s
 
 [ARCHIVE]
 NAME=Nintendo Entertainment System
-Description=NES (Nintendo Entertainment System)
+Description=NES (Mednafen Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/nes;/media/external/roms/nes
-ENTRY_EXTENSIONS=nes;fds;unf;unif;
+ENTRY_EXTENSIONS=nes;fds;unf;unif;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/nes/icons;/media/external/roms/nes/icons
 DEFAULT_ICON=/usr/share/icons/nes.png
-COMMAND=retroarch -L /usr/lib/libretro/fceumm_libretro.so %s
+COMMAND=mednafen -force_module nes -video.driver softfb -sound.driver sdl -fs 1 %s
 
 [ARCHIVE]
 NAME=DOSBox
@@ -162,39 +162,39 @@ COMMAND=retroarch -L /usr/lib/libretro/ppsspp_libretro.so %s
 
 [ARCHIVE]
 NAME=Sega Genesis
-Description=Sega Genesis / Mega Drive
+Description=Mega Drive / Genesis (PicoDrive Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/genesis;/media/external/roms/genesis
-ENTRY_EXTENSIONS=md;smd;gen;bin
+ENTRY_EXTENSIONS=md;smd;gen;bin;32x;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/genesis/icons;/media/external/roms/genesis/icons
 DEFAULT_ICON=/usr/share/icons/genesis.png
-COMMAND=retroarch -L /usr/lib/libretro/genesis_plus_gx_libretro.so %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega Master System
-Description=Sega Master System (SMS)
+Description=Master System (PicoDrive Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/sms;/media/external/roms/sms
-ENTRY_EXTENSIONS=sms
+ENTRY_EXTENSIONS=sms;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/sms/icons;/media/external/roms/sms/icons
 DEFAULT_ICON=/usr/share/icons/sms.png
-COMMAND=retroarch -L /usr/lib/libretro/genesis_plus_gx_libretro.so %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega Game Gear
-Description=Sega Game Gear (GG)
+Description=Game Gear (PicoDrive Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/gg;/media/external/roms/gg
-ENTRY_EXTENSIONS=gg
+ENTRY_EXTENSIONS=gg;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gg/icons;/media/external/roms/gg/icons
 DEFAULT_ICON=/usr/share/icons/gg.png
-COMMAND=retroarch -L /usr/lib/libretro/genesis_plus_gx_libretro.so %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Sega CD
-Description=Sega CD / Mega CD
+Description=Sega CD / Mega CD (PicoDrive Standalone)
 ENTRY_DIRECTORIES=/home/player/roms/segacd;/media/external/roms/segacd
 ENTRY_EXTENSIONS=cue;chd;iso
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/segacd/icons;/media/external/roms/segacd/icons
 DEFAULT_ICON=/usr/share/icons/segacd.png
-COMMAND=retroarch -L /usr/lib/libretro/genesis_plus_gx_libretro.so %s
+COMMAND=picodrive %s
 
 [ARCHIVE]
 NAME=Doom
@@ -212,4 +212,4 @@ ENTRY_DIRECTORIES=/home/player/roms/nds;/media/external/roms/nds
 ENTRY_EXTENSIONS=nds
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/nds/icons;/media/external/roms/nds/icons
 DEFAULT_ICON=/usr/share/icons/nds.png
-COMMAND=dseperate %s
+COMMAND=dsperate %s
