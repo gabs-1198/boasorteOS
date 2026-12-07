@@ -39,7 +39,8 @@ define PICODRIVE_BUILD_CMDS
 		CC="$(TARGET_CC)" \
 		CXX="$(TARGET_CXX)" \
 		AS="$(TARGET_AS)" \
-		LD="$(TARGET_CC)"
+		LD="$(TARGET_CC)" \
+		picodrive
 endef
 
 define PICODRIVE_INSTALL_TARGET_CMDS
