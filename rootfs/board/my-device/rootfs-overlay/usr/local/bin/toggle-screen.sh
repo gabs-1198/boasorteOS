@@ -13,7 +13,7 @@ current_brightness=$(cat "$BL" 2>/dev/null)
 if [ "$current_brightness" -eq 0 ] 2>/dev/null; then
     if [ -f "$SLEEP" ]; then
         read -r grab speaker <"$SLEEP"
-        [ -n "$grab" ] && kill "$grab" 2>/dev/null
+        [ -n "$grab" ] && [ "$grab" != "0" ] && kill "$grab" 2>/dev/null
         [ "$speaker" = speaker ] && /usr/local/bin/audio-output.sh speaker
         rm -f "$SLEEP"
     fi
@@ -41,5 +41,5 @@ else
     fi
     speaker=$(/usr/local/bin/audio-output.sh get)
     [ "$speaker" = speaker ] && /usr/local/bin/audio-output.sh headphones
-    echo "$grab $speaker" > "$SLEEP"
+    echo "${grab:-0} $speaker" > "$SLEEP"
 fi

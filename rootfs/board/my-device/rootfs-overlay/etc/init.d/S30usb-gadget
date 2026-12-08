@@ -19,7 +19,7 @@ serial_only() {
 }
 
 stop_daemons() {
-    for pidfile in /run/umtprd.pid /run/udhcpd.pid /run/udhcpc.usb0.pid; do
+    for pidfile in /run/usb-mtp-watchdog.pid /run/umtprd.pid /run/udhcpd.pid /run/udhcpc.usb0.pid; do
         [ -f $pidfile ] || continue
         pid=$(cat $pidfile)
         kill "$pid" 2>/dev/null
@@ -135,7 +135,7 @@ case "$1" in
         # A PC or phone that shares its internet hands out an address of its own: udhcpc takes it,
         # next to 192.168.36.1, and asks again every minute while nothing answers
         start-stop-daemon -S -q -b -m -d / -p /run/udhcpc.usb0.pid -x /sbin/udhcpc -- -f -i usb0 -R \
-            -s /usr/share/udhcpc/usb0.script -t 3 -T 3 -A 60 -x hostname:goodluckOS
+            -s /usr/share/udhcpc/usb0.script -t 3 -T 3 -A 60 -x hostname:boasorteOS
     elif [ -L configs/c.1/ffs.mtp ]; then
         # The bind can succeed and the PC still not enumerate the device. With a cable in,
         # a working gadget reaches "configured" in a second or two; give it 15s.
@@ -146,7 +146,9 @@ case "$1" in
             if [ "$(cat /sys/class/power_supply/axp20x-usb/online 2>/dev/null)" = "1" ] && [ "$state" != "configured" ]; then
                 serial_only "not enumerated"
             fi
+            rm -f /run/usb-mtp-watchdog.pid
         ) >> $LOG 2>&1 &
+        echo $! > /run/usb-mtp-watchdog.pid
     fi
     ;;
   stop)
