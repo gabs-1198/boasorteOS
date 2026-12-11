@@ -53,35 +53,35 @@ CATEGORY=Tools
 NAME=Last App Log
 DESCRIPTION=View the console logs of the last app
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --output repeat=enable & less /dev/shm/application/application.log
+COMMAND=/usr/local/bin/gamepad-kbd.sh tui-less & less /dev/shm/application/application.log
 
 [ENTRY]
 CATEGORY=Tools
 NAME=Process Viewer
 DESCRIPTION=View the running processes with Top
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --map btn:dpad_left key:pageup --map btn:dpad_right key:pagedown --map btn:south key:q --output repeat=enable & top
+COMMAND=/usr/local/bin/gamepad-kbd.sh tui-pager & top
 
 [ENTRY]
 CATEGORY=Tools
 NAME=AlsaMixer
 DESCRIPTION=View and Modify your sound settings
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --map btn:dpad_right key:right --map btn:dpad_left key:left --map btn:south key:esc --output repeat=enable & alsamixer
+COMMAND=/usr/local/bin/gamepad-kbd.sh tui-alsa & alsamixer
 
 [ENTRY]
 CATEGORY=Tools
 NAME=Dmesg
 DESCRIPTION=View kernel logs
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --map btn:dpad_left key:pageup --map btn:dpad_right key:pagedown --map btn:south key:q --output repeat=enable & sed -E 's/^.{16}//' /var/log/messages | less -m
+COMMAND=/usr/local/bin/gamepad-kbd.sh tui-pager & sed -E 's/^.{16}//' /var/log/messages | less -m
 
 [ENTRY]
 CATEGORY=Tools
 NAME=Lsblk
 DESCRIPTION=View connected storage volumes
 TERMINAL=1
-COMMAND=doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --map btn:dpad_left key:pageup --map btn:dpad_right key:pagedown --map btn:south key:q --output repeat=enable & lsblk | less -m
+COMMAND=/usr/local/bin/gamepad-kbd.sh tui-pager & lsblk | less -m
 
 [ENTRY]
 CATEGORY=Emulators/Frontends
@@ -122,7 +122,7 @@ ENTRY_DIRECTORIES=/home/player/roms/snes;/media/external/roms/snes
 ENTRY_EXTENSIONS=sfc;smc;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/snes/icons;/media/external/roms/snes/icons
 DEFAULT_ICON=/usr/share/icons/snes.png
-COMMAND=mednafen -force_module snes_faust -video.driver softfb -sound.driver sdl -fs 1 %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh mednafen & mednafen -force_module snes_faust -video.driver softfb -sound.driver sdl -fs 1 %s
 
 [ARCHIVE]
 NAME=Game Boy Advance
@@ -140,7 +140,7 @@ ENTRY_DIRECTORIES=/home/player/roms/nes;/media/external/roms/nes
 ENTRY_EXTENSIONS=nes;fds;unf;unif;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/nes/icons;/media/external/roms/nes/icons
 DEFAULT_ICON=/usr/share/icons/nes.png
-COMMAND=mednafen -force_module nes -video.driver softfb -sound.driver sdl -fs 1 %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh mednafen & mednafen -force_module nes -video.driver softfb -sound.driver sdl -fs 1 %s
 
 [ARCHIVE]
 NAME=DOSBox
@@ -167,7 +167,7 @@ ENTRY_DIRECTORIES=/home/player/roms/genesis;/media/external/roms/genesis
 ENTRY_EXTENSIONS=md;smd;gen;bin;32x;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/genesis/icons;/media/external/roms/genesis/icons
 DEFAULT_ICON=/usr/share/icons/genesis.png
-COMMAND=picodrive %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh picodrive & picodrive %s
 
 [ARCHIVE]
 NAME=Sega Master System
@@ -176,7 +176,7 @@ ENTRY_DIRECTORIES=/home/player/roms/sms;/media/external/roms/sms
 ENTRY_EXTENSIONS=sms;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/sms/icons;/media/external/roms/sms/icons
 DEFAULT_ICON=/usr/share/icons/sms.png
-COMMAND=picodrive %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh picodrive & picodrive %s
 
 [ARCHIVE]
 NAME=Sega Game Gear
@@ -185,7 +185,7 @@ ENTRY_DIRECTORIES=/home/player/roms/gg;/media/external/roms/gg
 ENTRY_EXTENSIONS=gg;zip
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/gg/icons;/media/external/roms/gg/icons
 DEFAULT_ICON=/usr/share/icons/gg.png
-COMMAND=picodrive %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh picodrive & picodrive %s
 
 [ARCHIVE]
 NAME=Sega CD
@@ -194,7 +194,7 @@ ENTRY_DIRECTORIES=/home/player/roms/segacd;/media/external/roms/segacd
 ENTRY_EXTENSIONS=cue;chd;iso
 ENTRY_ICONS_DIRECTORIES=/home/player/roms/segacd/icons;/media/external/roms/segacd/icons
 DEFAULT_ICON=/usr/share/icons/segacd.png
-COMMAND=picodrive %s
+COMMAND=/usr/local/bin/gamepad-kbd.sh picodrive & picodrive %s
 
 [ARCHIVE]
 NAME=Doom

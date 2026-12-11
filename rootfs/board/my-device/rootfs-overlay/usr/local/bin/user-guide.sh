@@ -8,7 +8,7 @@ if [ -n "$LANG_CODE" ] && [ -f "/usr/share/doc/user_guide.${LANG_CODE}.txt" ]; t
     DOC="/usr/share/doc/user_guide.${LANG_CODE}.txt"
 fi
 
-doas evsieve --input /dev/input/event2 grab --map btn:dpad_up key:up --map btn:dpad_down key:down --output repeat=enable &
+/usr/local/bin/gamepad-kbd.sh tui-less &
 EVSIEVE_PID=$!
 less "$DOC"
 kill "$EVSIEVE_PID" 2>/dev/null
